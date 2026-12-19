@@ -41,6 +41,7 @@ module.exports = async function handler(req, res) {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") { res.status(400).json({ error: "no_question" }); return; }
   msgs[0] = { role: msgs[0].role, parts: [{ text: context + msgs[0].parts[0].text }] };
   if (msgs[0].role !== "user") msgs.shift();
+  if (body.mode === "voice") { const last = msgs[msgs.length - 1]; last.parts.push({ text: "\n\n(Spoken reply: answer in at most 3 short sentences, about 40 words, like a friend talking. No lists.)" }); }
   const media = body.media;
   if (media && typeof media.data === "string" && /^(image\/(jpeg|png|webp)|audio\/wav)$/.test(media.mime || "") && media.data.length < 3500000 && /^[A-Za-z0-9+/=]+$/.test(media.data)) {
     const last = msgs[msgs.length - 1];
