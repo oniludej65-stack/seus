@@ -82,6 +82,7 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <button class="go" id="pickhost"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="margin-bottom:auto"><path d="M3 18h18L19 7l-4.5 4L12 4l-2.5 7L5 7z"/></svg>Host game<small>Start a game and get a code for your team.</small></button>
 <button id="pickjoin"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom:auto"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Join as player<small>Type the code your host sends you.</small></button>
 </div>
+<div id="learnlink" style="text-align:center;margin-top:18px"><button id="picklearn" style="font-weight:600">Learn the topics first →</button></div>
 <div id="step2" hidden>
 <h2 id="s2t" style="font-size:38px">Host game</h2>
 <label for="me">Your name</label>
@@ -126,6 +127,33 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 </div>
 <div class="nav"><button id="leave">Leave</button><button class="go" id="golive" hidden>Start the game</button></div>
 </section>
+
+<section id="learn" hidden>
+<style>
+#learn h2.lt{font-size:clamp(30px,6vw,44px)}
+.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:6px 2px 14px;scrollbar-width:none;margin-top:16px}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;scroll-snap-align:start;background:var(--card);border-radius:18px;padding:20px;border-top:6px solid var(--acc)}
+.card h3{font-size:clamp(24px,5vw,30px);margin:2px 0 8px;line-height:1.1}
+.card p{margin:0 0 12px;font-size:17px}
+.card .exb{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px}
+.card .exb small{display:block;font-weight:700;color:var(--acc);margin-bottom:2px;font-size:14px}
+.card svg{width:100%;max-width:520px;height:auto;display:block;margin:4px auto 14px}
+.lnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#xmb .card{margin:12px 0}
+.xbtn{margin-top:10px;border-color:var(--acc);color:var(--acc);font-weight:600}
+</style>
+<h2 class="lt">Learn first</h2>
+<p class="small" style="font-size:15px">Pick a topic, swipe through the cards, then test yourself on just that topic.</p>
+<div class="row" id="ltopics"></div>
+<div class="cards" id="cards"></div>
+<div class="lnav"><button id="lprev">← Previous</button><span id="lpos" class="small"></span><button id="lnext">Next →</button></div>
+<div class="nav"><button id="lback">Back to start</button><button class="go" id="lquiz">Quiz me on this topic</button></div>
+</section>
+<div id="xm" hidden style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center">
+<div style="background:var(--bg);color:var(--ink);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 26px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="xmt" style="font-size:26px"></h2><button id="xmc">Close</button></div>
+<div id="xmb"></div></div></div>
 
 <section id="play" hidden>
 <style>.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}</style>
@@ -300,7 +328,7 @@ function chips(){
  $('qord').innerHTML=[['rand','Random'],['order','In order (by topic)']].map(([v,l])=>`<button class="chip" data-q="${v}" aria-pressed="${S.qo===v}">${l}</button>`).join('');
  $('timer').innerHTML=[[20,'20 s'],[30,'30 s'],[50,'50 s'],[60,'60 s'],[0,'No timer']].map(([v,l])=>`<button class="chip" data-s="${v}" aria-pressed="${S.time==v}">${l}</button>`).join('');
 }
-function show(v){for(const s of['setup','lobby','play','end'])$(s).hidden=s!==v;if(M==='local'||M==='setup'){S.view=v;save()}}
+function show(v){for(const s of['setup','learn','lobby','play','end'])$(s).hidden=s!==v;if(M==='local'||M==='setup'){S.view=v;save()}}
 function save(){if(M==='local'||M==='setup')window.claude?.hot?.snapshot(()=>S)}
 function deck(){
  const pool=Q.map((q,i)=>i).filter(i=>S.sel.includes(Q[i][0])),need=S.count==='All'?pool.length:Math.min(S.count,pool.length);
@@ -319,7 +347,7 @@ function sfx(ok){const a=audio();if(!a)return;try{
  if(ok){tone(784,.32,.18,'triangle',.3);tone(1047,.44,.4,'triangle',.3)}else{tone(196,.32,.5,'triangle',.3);tone(147,.32,.6,'sine',.25)}
 }catch(e){}}
 function stars(el){
- if(matchMedia('(prefers-reduced-motion: reduce)').matches||!el)return;
+ if(!el||!el.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)return;
  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  for(let i=0;i<16;i++){const st=document.createElement('span');st.className='star';st.textContent=i%3?'★':'✦';
   st.style.left=cx+'px';st.style.top=cy+'px';document.body.appendChild(st);
@@ -371,13 +399,13 @@ function drawQ(qi,order,picked,revealed,can){
  ex.hidden=false;const ok=picked===0;
  vd.hidden=false;vd.className=ok?'ok':'no';
  vd.innerHTML=ok?'<strong>✓ Correct!</strong><span>Well done, +1 point.</span>':`<strong>${picked==null||picked<0?'⏱ Time up!':'✗ Wrong'}</strong><span>Correct answer: <b>${esc(q[2][0])}</b></span>`;
- ex.innerHTML=`<b class="${ok?'':'no'}">${ok?'Correct! +1 point':picked==null||picked<0?'No answer.':'Not quite.'}</b> ${esc(q[3])}`;
+ ex.innerHTML=`<b class="${ok?'':'no'}">${ok?'Correct! +1 point':picked==null||picked<0?'No answer.':'Not quite.'}</b> ${esc(q[3])}`+(ok?'':`<br><button class="xbtn" data-x="${q[0]}">Explain this topic to me</button>`);
 }
 
 /* ---------- one-screen mode ---------- */
 function startLocal(){
  M='local';
- S.players=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean);
+ S.players=[($('me').value.trim()||me||'You').slice(0,20)];
  if(!S.players.length)S.players=['Player 1'];
  S.scores=S.players.map(()=>0);S.missed=[];S.deck=deck();S.i=0;S.turn=0;loadLocal();show('play');
 }
@@ -532,6 +560,17 @@ function nextLive(){
  H.i++;newQ();
 }
 function endLive(){if(H.ph==='race')return finishRace();H.ph='end';pushHost();showEnd(H.sc)}
+const L=[[0, "What is a system?", "A system is a set of parts working together for one goal. It takes input, processes it, gives output, and uses feedback to correct itself. The boundary separates the system from its environment.", "A school canteen. Input: food and money. Process: cooking and selling. Output: meals. Feedback: students complaining the rice is cold."], [0, "Data, information, knowledge", "Data is raw facts with no meaning yet. Information is data processed so it helps a decision. Knowledge is the understanding you build from information over time.", "Data: 12, 15, 9 loaves. Information: bread sales fell 40% this week. Knowledge: sales always fall during exams, so bake less then."], [0, "Types of information systems", "TPS records daily transactions (operational staff). MIS gives regular summary reports (middle managers). DSS helps with semi-structured decisions. EIS gives top managers dashboards. Expert systems give advice like a human expert.", "A supermarket till is a TPS. The weekly sales report is MIS. A tool that tests 'what if we open on Sunday?' is a DSS."], [1, "The SDLC", "The System Development Life Cycle is the path from idea to working system: planning, analysis, design, implementation, then maintenance. Each phase produces a deliverable.", "Planning gives a feasibility report. Analysis gives the requirements. Design gives the blueprints. Implementation gives the working, tested system."], [1, "Waterfall vs Agile", "Waterfall finishes each phase before starting the next, so it suits clear, fixed requirements. Agile builds in short sprints and welcomes change, so it suits unclear or changing needs. Prototyping and RAD build quick versions to learn from users.", "A bank's legal reporting system: Waterfall. A start-up's mobile app: Agile."], [1, "Scrum in one minute", "The Product Owner decides what to build and orders the backlog. The Scrum Master removes blockers. The team builds in 1 to 4 week sprints, meets daily for a short stand-up, then shows the work (review) and reflects (retrospective).", "SEUS building ASCEND: 2-week sprints, a 10-minute daily check-in on WhatsApp, a demo at the end of each sprint."], [2, "Feasibility: should we build it?", "Before building, check TELOS. Technical: can we build it? Economic: is it worth the money? Legal: is it allowed? Operational: will people really use it? Schedule: can we finish in time?", "A WhatsApp ordering bot for a shop is cheap and legal. But will the staff actually use it every day? That question is operational feasibility."], [2, "Costs and benefits", "Tangible costs and benefits can be measured in money. Intangible ones cannot easily be measured, like staff morale. One-time costs happen at the start. Recurring costs come every month or year.", "Buying laptops: one-time cost. Internet subscription: recurring cost. Happier customers: intangible benefit."], [2, "Payback period", "Payback period = cost ÷ yearly saving. It tells you how many years until the system pays for itself. Shorter is better. NPV and ROI also consider the time value of money.", "Cost 10,000,000 FCFA, saves 2,500,000 FCFA per year. 10,000,000 ÷ 2,500,000 = 4 years."], [3, "Functional vs non-functional", "Functional requirements say what the system does. Non-functional requirements say how well it does it: speed, security, usability, reliability.", "'Students can register for courses' is functional. 'Each page loads in under 2 seconds' is non-functional."], [3, "Fact-finding techniques", "Interviews go deep but take time. Questionnaires reach many people fast. Observation shows real work, but people may act differently when watched (the Hawthorne effect). Document review and workshops (JAD) also help.", "400 students: send a questionnaire. 5 lecturers: interview them."], [3, "Prioritising with MoSCoW", "Must have, Should have, Could have, Won't have (this time). It stops a project from trying to do everything at once. A good requirement is clear and testable.", "Course portal. Must: log in and register. Should: see results. Could: dark mode. Won't: chat."], [4, "DFD symbols", "A Data Flow Diagram shows how data moves through a system. It has four symbols: a process (does work on data), a data flow (arrow), a data store (file or table), and an external entity (a person or system outside).", "Below: a student sends a course request to the 'Register course' process, which saves it in the Courses data store and sends back a confirmation.", "dfd"], [4, "Context diagram and levels", "The context diagram shows the whole system as ONE process, with the external entities around it. Level 0 breaks it into the main processes. Level 1 breaks each of those down. A child diagram must balance with its parent: same inputs and outputs.", "Library context diagram: one process 'Library system' with Member and Supplier around it. Level 0: Borrow, Return, Pay fine."], [4, "Common DFD mistakes", "Black hole: data goes in, nothing comes out. Miracle: data comes out, nothing went in. Data can never flow straight between two data stores or between two external entities. It must pass through a process.", "Wrong: Student → Lecturer directly. Right: Student → 'Submit assignment' process → Lecturer."], [4, "Decision tables", "List the conditions and the actions. Each column is one rule, a mix of yes and no. Number of rules = 2 to the power of the number of conditions.", "3 yes/no conditions (member? over 50,000 FCFA? paid online?) → 2 × 2 × 2 = 8 rules."], [5, "Entities, attributes, relationships", "An entity is a thing we store data about (Student). An attribute is a fact about it (Name, DateOfBirth). A relationship links entities (Student enrols in Course). An occurrence is one real example (the student with ID 2301).", "Entity: Course. Attributes: CourseCode, Title, Credits. Occurrence: ISAD 301."], [5, "Cardinality and modality", "Cardinality is the MAXIMUM: one or many. Modality is the MINIMUM: zero means optional, one means required. A many-to-many relationship needs a junction (associative) entity.", "Student M:N Course becomes Student – Enrolment – Course. A lecturer may teach zero courses (optional) or many (cardinality)."], [5, "Normalization in 3 steps", "1NF: no repeating groups. 2NF: no partial dependency, every field depends on the WHOLE key. 3NF: no transitive dependency, non-key fields don't depend on other non-key fields. This removes repeated data and update errors.", "In Order(OrderID, CustomerID, CustomerName), CustomerName depends on CustomerID, not on OrderID. Move it to a Customer table."], [5, "Database, DBMS, schema", "The database is the organised data. The DBMS (MySQL, PostgreSQL, Access) is the software that creates and manages it. The schema is the structure: tables, fields, data types, keys and relationships.", "Primary key: StudentID. Foreign key: StudentID inside the Enrolment table, linking back to Student."], [6, "Objects and classes", "A class is a blueprint. An object is one real thing made from it. The four pillars: encapsulation (hide data inside), abstraction (show only what matters), inheritance (child gets the parent's features), polymorphism (same method, different behaviour).", "Class: Phone. Objects: your iPhone, Eddy's Tecno. Both have call(), but each works a bit differently."], [6, "Use case diagrams", "Actors (stick figures) use the system to achieve use cases (ovals) inside the system boundary. «include» always happens. «extend» happens only in some situations.", "ATM: 'Withdraw cash' includes 'Enter PIN'. 'Print receipt' extends it, because it only happens if the user asks."], [6, "Which UML diagram?", "Class diagram: structure (classes, attributes, links). Sequence diagram: messages between objects over time. Activity diagram: a workflow with decisions. State diagram: the life of one object.", "Bus ticket state diagram: Booked → Paid → Used, or Booked → Cancelled → Refunded."], [7, "Logical vs physical design", "Logical design says WHAT the system must do and store, without naming any technology. Physical design says HOW: which database, which screens, which servers.", "Logical: 'store each student's results'. Physical: 'a MySQL table on a cloud server, shown on a mobile screen'."], [7, "Input design and validation", "Good input design prevents errors. Checks: range (0 to 100), type (a number), format (a date), presence (not empty), lookup (exists in a list), check digit. Validation asks 'is this sensible?'. Verification asks 'was it copied correctly?', e.g. typing a password twice.", "Mobile money form: amount must be a number above 100 FCFA, the phone number must have 10 digits."], [7, "Build, buy or cloud?", "Build: fits perfectly, but slow and costly. Buy a package: fast and cheaper, but less tailored. Cloud/SaaS: pay monthly, no servers to manage. Inside the design, modules should have high cohesion and low coupling.", "A small shop: a cloud stock app is usually smarter than building one from scratch."], [8, "Levels of testing", "Unit testing checks one piece. Integration testing checks pieces together. System testing checks the whole system. UAT: the users accept it. Black-box tests inputs and outputs; white-box looks inside the code.", "For a score field (0 to 100): normal data 50, boundary data 0 and 100, erroneous data -20 or 'fifty'."], [8, "Changeover methods", "Direct: switch overnight (cheap but risky). Parallel: run old and new together (safe but costly). Pilot: one site first. Phased: one part at a time.", "A hospital should use parallel. A tiny shop may go direct."], [8, "Four types of maintenance", "Corrective fixes bugs. Adaptive fits a new environment (new law, new phone OS). Perfective improves or adds features. Preventive stops problems before they happen.", "A new tax law means the payroll must change: that is adaptive maintenance."], [9, "How decisions are made", "Herbert Simon's steps: Intelligence (spot the problem), Design (create options), Choice (pick one), then Review. Real people satisfice: they choose a 'good enough' option because of bounded rationality (limited time, information and brain power).", "Choosing a new printer supplier for the shop: notice the old one is late (intelligence), list three suppliers (design), pick one (choice)."], [9, "Structured or unstructured?", "Structured decisions are routine with clear rules. Unstructured decisions are new and complex. Semi-structured decisions sit in between, and that is where a DSS helps most.", "Structured: reorder paper when stock is below 20 boxes. Unstructured: open a branch in Ghana or not?"], [9, "Certainty, risk, uncertainty", "Certainty: the outcome is known. Risk: the probabilities are known. Uncertainty: probabilities are unknown. Watch out for biases: anchoring (first number sticks), confirmation bias, and groupthink.", "Fixed-interest savings: certainty. A coin-toss bet: risk. A brand-new product launch: uncertainty."], [10, "The triple constraint", "Scope, time and cost are linked. If you change one, the others move, and quality is affected. A Work Breakdown Structure splits the project into small tasks; a Gantt chart shows them on a timeline.", "Adding a new feature (scope) without more time or money usually hurts quality."], [10, "The critical path", "The critical path is the longest path through the task network. Tasks on it have zero slack: any delay there delays the whole project.", "A(3), B(4, after A), C(2, after A), D(5, after B and C), E(2, after D). Path A-B-D-E = 14 days. C has 2 days of slack."], [10, "Security: the CIA triad", "Confidentiality: only the right people can see the data. Integrity: data stays correct and unchanged. Availability: the system works when needed. Backups and a disaster recovery plan protect availability.", "Exam results: only the student and lecturer see them (confidentiality), nobody can secretly change them (integrity), the portal works on results day (availability)."], [11, "Inheritance in Python", "A child class takes the attributes and methods of its parent. It can override a method to change how it works, and still call the parent's version with super().", "class Animal: def speak(self): return '...'   class Dog(Animal): def speak(self): return 'Woof'"], [11, "Abstract classes", "Import ABC and abstractmethod from the abc module. An abstract class is a template. You cannot create an object from it, and every subclass must implement each @abstractmethod. Otherwise Python raises a TypeError.", "class Shape(ABC): @abstractmethod def area(self): ...   class Circle(Shape) must define area()."], [11, "MVC, MVT and sets", "MVC: Model (data), View (screen), Controller (handles input). Django's MVT: Model, View (logic), Template (the HTML). A Python set holds unique items in no order. A is a superset of B if it contains every item of B.", "A = {1, 2, 3, 4}, B = {2, 3}. A.issuperset(B) → True. B.issubset(A) → True."], [12, "What a DSS is made of", "A Decision Support System has a database (the data), a model base (formulas, forecasts) and a user interface. Data-driven DSS query data. Model-driven DSS run models and what-if analysis. A GDSS supports groups with anonymous ideas and voting.", "Branch-location DSS: data on population and income, a model that scores each area, a map showing the top 3."], [12, "Business intelligence: data to insight", "ETL (Extract, Transform, Load) fills a data warehouse with clean history. OLAP lets you slice the data and drill down from summary to detail. Data mining finds hidden patterns.", "Drill-down: yearly sales → monthly → daily. Data mining: people who buy printers often buy ink within a month."], [12, "Three kinds of analytics", "Descriptive: what happened? Predictive: what will likely happen? Prescriptive: what should we do? Expert systems use a knowledge base and an inference engine. And remember: garbage in, garbage out.", "Descriptive: sales fell in March. Predictive: they will fall again in exam season. Prescriptive: run a discount in April."], [13, "The payoff table", "Rows are your options. Columns are the states of nature: what might happen that you can't control. Each cell is the payoff if you choose that option and that state happens.", "Option A: 100 if demand is High, 40 if Low. Option B: 70 if High, 60 if Low."], [13, "Decision rules under uncertainty", "Maximax (optimist): pick the best of the best results. Maximin (pessimist): pick the best of the worst results. Laplace: pick the highest average. Minimax regret: pick the smallest maximum regret. Hurwicz: α × best + (1 − α) × worst.", "A = 100/40, B = 70/60. Maximax → A. Maximin → B. Laplace → A (70 vs 65). Hurwicz with α 0.6 → A = 76."], [13, "EMV and EVPI", "When probabilities are known, EMV = sum of (probability × payoff). Choose the highest EMV. EVPI = expected value with perfect information minus the best EMV. It is the most you should pay for perfect information.", "Probabilities 0.5/0.5. EMV A = 70, B = 65. With perfect info: 0.5 × 100 + 0.5 × 60 = 80. EVPI = 80 − 70 = 10."]];
+const DFD="<svg viewBox=\"0 0 520 180\" role=\"img\" aria-label=\"DFD: Student sends course request to process 1 Register course, which saves to data store D1 Courses and returns a confirmation\"><defs><marker id=\"ah\" viewBox=\"0 0 10 10\" refX=\"9\" refY=\"5\" markerWidth=\"7\" markerHeight=\"7\" orient=\"auto\"><path d=\"M0 0L10 5L0 10z\" style=\"fill:var(--ink)\"/></marker></defs>\n<rect x=\"8\" y=\"62\" width=\"104\" height=\"52\" rx=\"4\" style=\"fill:var(--bg);stroke:var(--ink);stroke-width:2\"/><text x=\"60\" y=\"93\" text-anchor=\"middle\" style=\"fill:var(--ink);font:600 15px sans-serif\">Student</text>\n<circle cx=\"262\" cy=\"88\" r=\"58\" style=\"fill:var(--acc)\"/><text x=\"262\" y=\"82\" text-anchor=\"middle\" style=\"fill:#fff;font:600 13px sans-serif\">1</text><text x=\"262\" y=\"100\" text-anchor=\"middle\" style=\"fill:#fff;font:600 14px sans-serif\">Register course</text>\n<path d=\"M405 68H512M405 108H512M405 68V108\" style=\"fill:none;stroke:var(--ink);stroke-width:2\"/><text x=\"458\" y=\"93\" text-anchor=\"middle\" style=\"fill:var(--ink);font:600 14px sans-serif\">D1 Courses</text>\n<path d=\"M112 76L204 76\" style=\"stroke:var(--ink);stroke-width:2\" marker-end=\"url(#ah)\"/><text x=\"158\" y=\"66\" text-anchor=\"middle\" style=\"fill:var(--ink);font:12px sans-serif\">course request</text>\n<path d=\"M204 102L114 102\" style=\"stroke:var(--ink);stroke-width:2\" marker-end=\"url(#ah)\"/><text x=\"158\" y=\"122\" text-anchor=\"middle\" style=\"fill:var(--ink);font:12px sans-serif\">confirmation</text>\n<path d=\"M320 88L403 88\" style=\"stroke:var(--ink);stroke-width:2\" marker-end=\"url(#ah)\"/><text x=\"362\" y=\"80\" text-anchor=\"middle\" style=\"fill:var(--ink);font:12px sans-serif\">save</text>\n<text x=\"60\" y=\"140\" text-anchor=\"middle\" style=\"fill:var(--mut);font:11px sans-serif\">external entity</text><text x=\"262\" y=\"166\" text-anchor=\"middle\" style=\"fill:var(--mut);font:11px sans-serif\">process</text><text x=\"458\" y=\"130\" text-anchor=\"middle\" style=\"fill:var(--mut);font:11px sans-serif\">data store</text></svg>";
+let LT=0;
+function cardHTML(c){return `<article class="card"><p class="small" style="margin:0">${esc(T[c[0]])}</p><h3>${esc(c[1])}</h3><p>${esc(c[2])}</p>${c[4]==='dfd'?DFD:''}<div class="exb"><small>Example</small>${esc(c[3])}</div></article>`}
+function renderLearn(){
+ $('ltopics').innerHTML=T.map((t,i)=>`<button class="chip" data-lt="${i}" aria-pressed="${i===LT}">${esc(t)}</button>`).join('');
+ const cs=L.filter(c=>c[0]===LT);$('cards').innerHTML=cs.map(cardHTML).join('');$('cards').scrollLeft=0;lpos();
+}
+function lpos(){const el=$('cards'),n=el.children.length,i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));$('lpos').textContent=n?`Card ${Math.min(i+1,n)} of ${n}`:'';$('lprev').disabled=i<=0;$('lnext').disabled=i>=n-1}
+$('cards').addEventListener('scroll',()=>lpos(),{passive:true});
+function openX(t){$('xmt').textContent='Learn: '+T[t];$('xmb').innerHTML=L.filter(c=>c[0]===t).map(cardHTML).join('');$('xm').hidden=false;$('xmc').focus()}
 /* ---------- end-of-game feedback ---------- */
 function grade(p){return p>=85?['Excellent','#0b7a3b']:p>=65?['Good','#1f6fd1']:p>=45?['Fair','#c77700']:['Poor','#c1121f']}
 function analysis(fb){
@@ -664,7 +703,10 @@ if(window.Peer)room=true;else $('livenote').textContent='Live mode could not loa
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
+ if(e.target.id==='xm'){$('xm').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;audio();
+ if(b.dataset.x!==undefined){openX(+b.dataset.x);return}
+ if(b.dataset.lt!==undefined){LT=+b.dataset.lt;renderLearn();try{$('cards').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}return}
  if(b.dataset.t!==undefined){const t=+b.dataset.t;
   if(t<0)S.sel=S.sel.length===T.length?[]:T.map((_,i)=>i);
   else S.sel=S.sel.includes(t)?S.sel.filter(x=>x!==t):[...S.sel,t];
@@ -673,15 +715,21 @@ document.addEventListener('click',e=>{
  if(b.dataset.m){S.who=b.dataset.m;chips();save();return}
  if(b.dataset.q){S.qo=b.dataset.q;chips();save();return}
  if(b.dataset.s!==undefined){S.time=+b.dataset.s;chips();save();return}
- if(b.dataset.o!==undefined){if(!b.disabled)stars(b);M==='local'?answerLocal(+b.dataset.o):RC&&!RC.fin?raceAnswer(+b.dataset.o):answerLive(+b.dataset.o);return}
+ if(b.dataset.o!==undefined){if(!b.disabled)try{stars(b)}catch(x){}M==='local'?answerLocal(+b.dataset.o):RC&&!RC.fin?raceAnswer(+b.dataset.o):answerLive(+b.dataset.o);return}
  const live=M==='host'||M==='player';
  switch(b.id){
   case'pickhost':case'pickjoin':
-   role=b.id==='pickhost'?'host':'join';$('step1').hidden=true;$('hero1').hidden=true;$('step2').hidden=false;
+   role=b.id==='pickhost'?'host':'join';$('step1').hidden=true;$('hero1').hidden=true;$('learnlink').hidden=true;$('step2').hidden=false;
    $('s2t').textContent=role==='host'?'Host game':'Join as player';$('codebox').hidden=role==='host';
    $('go2').textContent=role==='host'?'Create game':'Join game';$('livenote').textContent='';
    (me?(role==='host'?$('go2'):$('code')):$('me')).focus();break;
-  case'back1':$('step1').hidden=false;$('hero1').hidden=false;$('step2').hidden=true;break;
+  case'picklearn':renderLearn();show('learn');break;
+  case'lback':show('setup');break;
+  case'lprev':$('cards').scrollBy({left:-$('cards').clientWidth,behavior:'smooth'});break;
+  case'lnext':$('cards').scrollBy({left:$('cards').clientWidth,behavior:'smooth'});break;
+  case'lquiz':S.sel=[LT];S.count='All';S.qo='rand';chips();startLocal();break;
+  case'xmc':$('xm').hidden=true;break;
+  case'back1':$('step1').hidden=false;$('hero1').hidden=false;$('learnlink').hidden=false;$('step2').hidden=true;break;
   case'go2':role==='host'?hostLive():joinLive();break;
   case'golive':startLive();break;
   case'reveal':reveal();break;
@@ -692,10 +740,12 @@ document.addEventListener('click',e=>{
   case'again':case'leave':
    clearInterval(timer);
    if(rm){rm.leave().catch(()=>{});rm=null}
-   M='setup';H=null;RC=null;lastLobby='';$('step1').hidden=false;$('hero1').hidden=false;$('step2').hidden=true;show('setup');break;
+   M='setup';H=null;RC=null;lastLobby='';$('step1').hidden=false;$('hero1').hidden=false;$('learnlink').hidden=false;$('step2').hidden=true;show('setup');break;
  }
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('xm').hidden){$('xm').hidden=true;return}
+ if(!$('learn').hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){$(e.key==='ArrowRight'?'lnext':'lprev').click();return}
  if(e.key==='Enter'&&!$('step2').hidden&&!$('setup').hidden&&(e.target.id==='me'||e.target.id==='code')){$('go2').click();return}
  if($('play').hidden)return;const k='abcd'.indexOf(e.key.toLowerCase());if(k<0)return;
  if(RC&&!RC.fin&&RC.picked===null)return raceAnswer(RC.opts[k]);
