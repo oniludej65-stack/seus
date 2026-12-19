@@ -45,11 +45,13 @@ module.exports = async function handler(req, res) {
   const media = body.media;
   if (media && typeof media.data === "string" && /^(image\/(jpeg|png|webp)|audio\/wav)$/.test(media.mime || "") && media.data.length < 3500000 && /^[A-Za-z0-9+/=]+$/.test(media.data)) {
     const last = msgs[msgs.length - 1];
-    if (media.mime === "audio/wav") last.parts.unshift({ text: "The student sent this voice note. Listen carefully and answer what they said, in the same language they spoke (English or French)." });
+    if (media.mime === "audio/wav") last.parts.unshift({ text: "The student sent this voice note. Listen carefully. They may have an Ivorian, Nigerian or other West African accent, and may mix English and French. Understand what they mean and answer in the same language they spoke." });
     else last.parts.unshift({ text: "The student sent this photo (for example notes, a diagram or a question). Read it carefully and help with it." });
     last.parts.push({ inlineData: { mimeType: media.mime, data: media.data } });
   }
 
+  const wantHeard = !!(media && media.mime === "audio/wav" && msgs[msgs.length - 1].parts.some(p => p.inlineData));
+  if (wantHeard) msgs[msgs.length - 1].parts.push({ text: "Return JSON with two fields: \"heard\" = exactly what the student said, written correctly in their language (fix obvious mis-hearings using context), and \"reply\" = your answer to them." });
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
@@ -57,13 +59,18 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM + (body.mode === "voice" ? VOICE : "") }] },
         contents: msgs,
-        generationConfig: { maxOutputTokens: body.mode === "voice" ? 350 : 1000 }
+        generationConfig: Object.assign({ maxOutputTokens: body.mode === "voice" ? 400 : 1000 }, wantHeard ? {
+          responseMimeType: "application/json",
+          responseSchema: { type: "OBJECT", properties: { heard: { type: "STRING" }, reply: { type: "STRING" } }, required: ["heard", "reply"] }
+        } : {})
       })
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { res.status(502).json({ error: r.status === 429 ? "busy" : "ai_error" }); return; }
-    const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
-    res.status(200).json({ text: text || "Sorry, I couldn't answer that. Try asking in another way." });
+    let text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+    let heard = "";
+    if (wantHeard) { try { const j = JSON.parse(text); heard = String(j.heard || "").slice(0, 1500); text = String(j.reply || ""); } catch {} }
+    res.status(200).json({ text: text || "Sorry, I couldn't answer that. Try asking in another way.", heard });
   } catch (e) {
     res.status(502).json({ error: "ai_error" });
   }
