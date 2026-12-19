@@ -148,13 +148,33 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <div class="row" id="ltopics"></div>
 <div class="cards" id="cards"></div>
 <div class="lnav"><button id="lprev">← Previous</button><span id="lpos" class="small"></span><button id="lnext">Next →</button></div>
-<div class="nav"><button id="lback">Back to start</button><button class="go" id="lquiz">Quiz me on this topic</button></div>
+<div class="nav"><button id="lback">Back to start</button><button id="ltutor">Ask the AI tutor</button><button class="go" id="lquiz">Quiz me on this topic</button></div>
 </section>
 <div id="xm" hidden style="position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center">
 <div style="background:var(--bg);color:var(--ink);width:100%;max-width:720px;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 26px">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="xmt" style="font-size:26px"></h2><button id="xmc">Close</button></div>
 <div id="xmb"></div></div></div>
 
+<div id="tm" hidden style="position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center">
+<style>
+#tbox{background:var(--bg);color:var(--ink);width:100%;max-width:720px;height:82vh;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px}
+#tlog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:16px;line-height:1.45}
+.msg.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:4px}
+.msg.e{align-self:center;background:transparent;color:var(--bad);font-size:14px;text-align:center}
+#tsug{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+#tsug button{flex:none;font-size:14px;min-height:38px;padding:6px 12px;border-radius:20px}
+#tform{display:flex;gap:8px}
+#tin{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+.tbtn{margin-top:10px;margin-left:6px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+</style>
+<div id="tbox">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-size:24px">AI tutor</h2><p class="small" id="tctx" style="margin:2px 0 0"></p></div><button id="tmc">Close</button></div>
+<div id="tlog" aria-live="polite"></div>
+<div id="tsug"></div>
+<form id="tform"><input id="tin" placeholder="Ask anything about this…" maxlength="500" autocomplete="off" aria-label="Your question"><button class="go" id="tsend" type="submit">Send</button></form>
+</div></div>
 <section id="play" hidden>
 <style>.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}</style>
 <div class="sb" id="sb"></div>
@@ -399,7 +419,7 @@ function drawQ(qi,order,picked,revealed,can){
  ex.hidden=false;const ok=picked===0;
  vd.hidden=false;vd.className=ok?'ok':'no';
  vd.innerHTML=ok?'<strong>✓ Correct!</strong><span>Well done, +1 point.</span>':`<strong>${picked==null||picked<0?'⏱ Time up!':'✗ Wrong'}</strong><span>Correct answer: <b>${esc(q[2][0])}</b></span>`;
- ex.innerHTML=`<b class="${ok?'':'no'}">${ok?'Correct! +1 point':picked==null||picked<0?'No answer.':'Not quite.'}</b> ${esc(q[3])}`+(ok?'':`<br><button class="xbtn" data-x="${q[0]}">Explain this topic to me</button>`);
+ ex.innerHTML=`<b class="${ok?'':'no'}">${ok?'Correct! +1 point':picked==null||picked<0?'No answer.':'Not quite.'}</b> ${esc(q[3])}`+`<br>${ok?'':`<button class="xbtn" data-x="${q[0]}">Explain this topic to me</button>`}<button class="tbtn" data-tq="${qi}" data-tp="${picked==null?-1:picked}">Ask the AI tutor</button>`;
 }
 
 /* ---------- one-screen mode ---------- */
@@ -571,6 +591,32 @@ function renderLearn(){
 function lpos(){const el=$('cards'),n=el.children.length,i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));$('lpos').textContent=n?`Card ${Math.min(i+1,n)} of ${n}`:'';$('lprev').disabled=i<=0;$('lnext').disabled=i>=n-1}
 $('cards').addEventListener('scroll',()=>lpos(),{passive:true});
 function openX(t){$('xmt').textContent='Learn: '+T[t];$('xmb').innerHTML=L.filter(c=>c[0]===t).map(cardHTML).join('');$('xm').hidden=false;$('xmc').focus()}
+/* ---------- AI tutor ---------- */
+let TC=null,TM=[],tBusy=false;
+function openTutor(ctx){
+ TC=ctx;TM=[];$('tlog').innerHTML='';
+ $('tctx').textContent=ctx.question?('About: '+ctx.question.slice(0,80)+(ctx.question.length>80?'…':'')):('Topic: '+ctx.topic);
+ const sug=ctx.question?(ctx.picked&&ctx.picked!==ctx.correct?['Why is my answer wrong?','Explain the right answer simply','Give me a real example']:['Explain this simply','Give me a real example','Ask me a harder question']):['Explain this topic simply','Give me a real example','Quiz me with one question'];
+ $('tsug').innerHTML=sug.map(t=>`<button type="button" data-ts="${esc(t)}">${esc(t)}</button>`).join('');
+ addMsg('a',ctx.question?'Hi! Ask me anything about this question. Tap a suggestion or type your own.':'Hi! Ask me anything about '+ctx.topic+'.');
+ $('tm').hidden=false;setTimeout(()=>$('tin').focus(),50);
+}
+function addMsg(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('tlog').appendChild(d);$('tlog').scrollTop=$('tlog').scrollHeight;return d}
+async function askTutor(text){
+ text=String(text||'').trim().slice(0,500);if(!text||tBusy)return;
+ tBusy=true;$('tsend').disabled=true;$('tin').value='';
+ addMsg('u',text);TM.push({role:'user',text});
+ const w=addMsg('a','Thinking…');
+ try{
+  const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context:TC,messages:TM})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.text){w.className='msg e';w.textContent=d.error==='no_key'?'The AI tutor is not switched on yet. The host needs to add the Gemini key in Vercel.':d.error==='busy'?'The tutor is busy right now. Wait a few seconds and try again.':'The tutor could not answer. Check your internet and try again.';TM.pop()}
+  else{w.textContent=d.text.replace(/\*\*/g,'');TM.push({role:'model',text:d.text})}
+ }catch(e){w.className='msg e';w.textContent='The tutor could not answer. Check your internet and try again.';TM.pop()}
+ tBusy=false;$('tsend').disabled=false;$('tlog').scrollTop=$('tlog').scrollHeight;
+}
+$('tform').addEventListener('submit',e=>{e.preventDefault();askTutor($('tin').value)});
+function qctx(qi,picked){const q=Q[qi];return{topic:T[q[0]],question:q[1],options:q[2],correct:q[2][0],picked:picked>=0&&picked!=null?q[2][picked]:'',explanation:q[3]}}
 /* ---------- end-of-game feedback ---------- */
 function grade(p){return p>=85?['Excellent','#0b7a3b']:p>=65?['Good','#1f6fd1']:p>=45?['Fair','#c77700']:['Poor','#c1121f']}
 function analysis(fb){
@@ -704,8 +750,13 @@ if(window.Peer)room=true;else $('livenote').textContent='Live mode could not loa
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  if(e.target.id==='xm'){$('xm').hidden=true;return}
+ if(e.target.id==='tm'){$('tm').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;audio();
  if(b.dataset.x!==undefined){openX(+b.dataset.x);return}
+ if(b.dataset.tq!==undefined){openTutor(qctx(+b.dataset.tq,+b.dataset.tp));return}
+ if(b.dataset.ts!==undefined){askTutor(b.dataset.ts);return}
+ if(b.id==='tmc'){$('tm').hidden=true;return}
+ if(b.id==='ltutor'){openTutor({topic:T[LT]});return}
  if(b.dataset.lt!==undefined){LT=+b.dataset.lt;renderLearn();try{$('cards').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}return}
  if(b.dataset.t!==undefined){const t=+b.dataset.t;
   if(t<0)S.sel=S.sel.length===T.length?[]:T.map((_,i)=>i);
@@ -744,7 +795,9 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('tm').hidden){$('tm').hidden=true;return}
  if(e.key==='Escape'&&!$('xm').hidden){$('xm').hidden=true;return}
+ if(!$('tm').hidden)return;
  if(!$('learn').hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){$(e.key==='ArrowRight'?'lnext':'lprev').click();return}
  if(e.key==='Enter'&&!$('step2').hidden&&!$('setup').hidden&&(e.target.id==='me'||e.target.id==='code')){$('go2').click();return}
  if($('play').hidden)return;const k='abcd'.indexOf(e.key.toLowerCase());if(k<0)return;
