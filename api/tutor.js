@@ -69,7 +69,7 @@ module.exports = async function handler(req, res) {
   try {
     const useTools = !wantHeard && body.mode !== "voice";
     let r = await call(useTools);
-    if (!r.ok && useTools && r.status !== 429) r = await call(false);
+    if (!r.ok && useTools) r = await call(false);
     const data = await r.json().catch(() => ({}));
     if (!r.ok) { res.status(502).json({ error: r.status === 429 ? "busy" : "ai_error" }); return; }
     let text = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
