@@ -937,7 +937,8 @@ async function askTutor(text,media,live){
   const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.text)fail(r.status===413?'That file is too big. Try a shorter voice note or another photo.':d.error==='no_key'?'The AI tutor is not switched on yet. The host needs to add the Gemini key in Vercel.':d.error==='busy'?'The tutor is busy right now. Wait a few seconds and try again.':'The tutor could not answer. Check your internet and try again.');
-  else{if(isV&&d.heard){const h=String(d.heard).trim();um.text=h||label;let tx=ub.querySelector('.tx');if(!tx){tx=document.createElement('span');tx.className='tx';ub.querySelector('.msg').appendChild(tx)}tx.textContent=h}
+  else{if(isV&&!String(d.heard||'').trim()&&live){ub.remove();TM.pop();w.remove();const m2=addMsg('a',d.text.replace(/\*\*/g,''),{say:true});out=d.text;tBusy=false;$('tsend').disabled=false;return out}
+  if(isV&&d.heard){const h=String(d.heard).trim();um.text=h||label;let tx=ub.querySelector('.tx');if(!tx){tx=document.createElement('span');tx.className='tx';ub.querySelector('.msg').appendChild(tx)}tx.textContent=h}
   const clean=d.text.replace(/\*\*/g,'');w.remove();addMsg('a',clean,{say:true});TM.push({role:'model',text:clean});tSave();out=clean;if(!live&&(speakOn||(media&&media.kind==='voice')))speak(clean)}
  }catch(e){fail('The tutor could not answer. Check your internet and try again.')}
  tBusy=false;$('tsend').disabled=false;$('tlog').scrollTop=$('tlog').scrollHeight;

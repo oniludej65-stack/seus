@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
   }
 
   const wantHeard = !!(media && media.mime === "audio/wav" && msgs[msgs.length - 1].parts.some(p => p.inlineData));
-  if (wantHeard) msgs[msgs.length - 1].parts.push({ text: "Return JSON with two fields: \"heard\" = exactly what the student said, written correctly in their language (fix obvious mis-hearings using context), and \"reply\" = your answer to them." });
+  if (wantHeard) msgs[msgs.length - 1].parts.push({ text: "Return JSON with two fields: \"heard\" = exactly what the student said, written correctly in their language (fix obvious mis-hearings using context), and \"reply\" = your answer to them. IMPORTANT: never invent words. If the audio is silent, only noise, music or a beep, or you cannot clearly hear human speech, set \"heard\" to an empty string and \"reply\" to: Sorry, I could not hear you clearly. Could you say that again?" });
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
