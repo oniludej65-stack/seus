@@ -122,6 +122,8 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <div class="row" id="mode"></div>
 <label>Question order</label>
 <div class="row" id="qord"></div>
+<label>Revision before the quiz</label>
+<div class="row" id="revopt"></div>
 <label>Time per question</label>
 <div class="row" id="timer"></div>
 </div>
@@ -175,6 +177,22 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <div id="tsug"></div>
 <form id="tform"><input id="tin" placeholder="Ask anything about this…" maxlength="500" autocomplete="off" aria-label="Your question"><button class="go" id="tsend" type="submit">Send</button></form>
 </div></div>
+<section id="rev" hidden>
+<style>
+#rev .rh{font-size:clamp(28px,6vw,40px)}
+#rcard .card{margin:12px 0}
+.rbar{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.rbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+</style>
+<p class="small" style="margin:0">Before the quiz</p>
+<h2 class="rh">Revision time</h2>
+<div class="rbar"><i id="rbar"></i></div>
+<p class="small" id="rpos"></p>
+<div id="rcard"></div>
+<p class="small" id="rnote"></p>
+<div class="nav"><button id="rtutor">Ask the AI tutor</button><button id="rprev" hidden>← Previous</button><button id="rnext" hidden>Next card →</button><button class="go" id="rgo" hidden>Start the quiz</button></div>
+</section>
+
 <section id="play" hidden>
 <style>.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}</style>
 <div class="sb" id="sb"></div>
@@ -335,7 +353,7 @@ const Q=[
 
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let S={sel:T.map((_,i)=>i),count:10,time:60,who:'own',qo:'rand',players:[],scores:[],deck:[],i:0,turn:0,picked:null,opts:[],view:'setup',missed:[]};
+let S={sel:T.map((_,i)=>i),count:10,time:60,rv:true,who:'own',qo:'rand',players:[],scores:[],deck:[],i:0,turn:0,picked:null,opts:[],view:'setup',missed:[]};
 let lastMiss=null,RC=null,role='host',lastLobby='',lastSfx='',ac=null,M='setup',room=null,rm=null,code='',me='',myA=null,seen='',tStart=0,H=null,locked=false,timer=null,left=0;
 try{me=localStorage.getItem('seus-name')||''}catch(e){}
 $('me').value=me;
@@ -346,9 +364,10 @@ function chips(){
  $('count').innerHTML=[10,20,30,'All'].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${S.count==c}">${c}</button>`).join('');
  $('mode').innerHTML=[['own','Own pace (each person alone)'],['turn','Take turns'],['rand','Random person']].map(([v,l])=>`<button class="chip" data-m="${v}" aria-pressed="${S.who===v}">${l}</button>`).join('');
  $('qord').innerHTML=[['rand','Random'],['order','In order (by topic)']].map(([v,l])=>`<button class="chip" data-q="${v}" aria-pressed="${S.qo===v}">${l}</button>`).join('');
+ $('revopt').innerHTML=[[1,'Yes, revise first'],[0,'No, go straight to the quiz']].map(([v,l])=>`<button class="chip" data-rv="${v}" aria-pressed="${!!v===S.rv}">${l}</button>`).join('');
  $('timer').innerHTML=[[20,'20 s'],[30,'30 s'],[50,'50 s'],[60,'60 s'],[0,'No timer']].map(([v,l])=>`<button class="chip" data-s="${v}" aria-pressed="${S.time==v}">${l}</button>`).join('');
 }
-function show(v){for(const s of['setup','learn','lobby','play','end'])$(s).hidden=s!==v;if(M==='local'||M==='setup'){S.view=v;save()}}
+function show(v){for(const s of['setup','learn','lobby','rev','play','end'])$(s).hidden=s!==v;if(M==='local'||M==='setup'){S.view=v;save()}}
 function save(){if(M==='local'||M==='setup')window.claude?.hot?.snapshot(()=>S)}
 function deck(){
  const pool=Q.map((q,i)=>i).filter(i=>S.sel.includes(Q[i][0])),need=S.count==='All'?pool.length:Math.min(S.count,pool.length);
@@ -469,7 +488,7 @@ function needName(){
  $('livenote').textContent='';return true;
 }
 function pushHost(){
- rm.presence({name:me,role:'host',g:H.g,ph:H.ph,i:H.i,n:H.deck.length,qi:H.qi,o:H.o,d:H.d,sc:H.sc,ap:H.ap,a:myA,dk:H.ph==='race'?H.deck:null,fb:H.ph==='end'&&H.fb?H.fb:null,...raceFields()}).catch(()=>{});
+ rm.presence({name:me,role:'host',g:H.g,ph:H.ph,i:H.i,n:H.deck.length,qi:H.qi,o:H.o,d:H.d,sc:H.sc,ap:H.ap,a:myA,dk:H.ph==='race'?H.deck:null,rv:H.ph==='rev'?{c:H.rc[H.ri],i:H.ri,n:H.rc.length}:null,fb:H.ph==='end'&&H.fb?H.fb:null,...raceFields()}).catch(()=>{});
 }
 function makeRoom(c,asHost){return new Promise((res,rej)=>{
  const pid='seus-isad-quiz-'+c.toLowerCase(),peer=asHost?new Peer(pid):new Peer(),myId=Math.random().toString(36).slice(2);
@@ -540,6 +559,11 @@ function startLive(){
  H.g=Math.random().toString(36).slice(2,8);H.deck=deck();H.i=0;H.d=S.time;H.sc={};
  H.who=S.who;H.roster=[];H.ap=null;
  for(const p of players())H.sc[pname(p)]=0;
+ H.rc=S.rv?L.map((c,i)=>i).filter(i=>S.sel.includes(L[i][0])):[];H.ri=0;
+ if(H.rc.length){H.ph='rev';pushHost();renderRev();return}
+ beginQuiz();
+}
+function beginQuiz(){
  if(S.who==='own'){H.ph='race';RC=null;pushHost();startRace(H.g,H.deck,H.d);return}
  newQ();
 }
@@ -591,6 +615,20 @@ function renderLearn(){
 function lpos(){const el=$('cards'),n=el.children.length,i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));$('lpos').textContent=n?`Card ${Math.min(i+1,n)} of ${n}`:'';$('lprev').disabled=i<=0;$('lnext').disabled=i>=n-1}
 $('cards').addEventListener('scroll',()=>lpos(),{passive:true});
 function openX(t){$('xmt').textContent='Learn: '+T[t];$('xmb').innerHTML=L.filter(c=>c[0]===t).map(cardHTML).join('');$('xm').hidden=false;$('xmc').focus()}
+/* ---------- revision before the quiz ---------- */
+let curRev=-1;
+function renderRev(rv,hostName){
+ let c,i,n;
+ if(M==='host'){c=H.rc[H.ri];i=H.ri;n=H.rc.length}
+ else{if(!rv||!Number.isInteger(rv.c)||!L[rv.c])return;c=rv.c;i=rv.i|0;n=rv.n|0}
+ show('rev');
+ if(c!==curRev){curRev=c;$('rcard').innerHTML=cardHTML(L[c])}
+ $('rpos').textContent=`Card ${i+1} of ${n} · ${T[L[c][0]]}`;$('rbar').style.width=((i+1)/Math.max(1,n)*100)+'%';
+ const isH=M==='host';
+ $('rprev').hidden=!isH;$('rnext').hidden=!isH;$('rgo').hidden=!isH;
+ $('rprev').disabled=i<=0;$('rnext').disabled=i>=n-1;
+ $('rnote').textContent=isH?'Everyone sees the same card as you. Read it together, then tap Next. Start the quiz when the team is ready.':`${hostName||'The host'} is moving the cards. The quiz starts when they are ready.`;
+}
 /* ---------- AI tutor ---------- */
 let TC=null,TM=[],tBusy=false;
 function openTutor(ctx){
@@ -715,6 +753,7 @@ function answerLive(o){
 }
 function onRoom(){
  if(M==='host'){
+  if(H.ph==='rev')return renderRev();
   if(H.ph==='race'){if(RC&&RC.fin){const rs=racers();if(rs.every(r=>r.f))return finishRace();renderWait()}return}
   if(H.ph==='lobby')renderLobby();
   else if(H.ph==='q'){renderLive();const[a,t]=answeredCount(hostState());if(t>0&&a>=t)reveal()}
@@ -725,6 +764,7 @@ function onRoom(){
  const h=hostPeer();
  if(!h||!h.presence.ph||h.presence.ph==='lobby')return renderLobby();
  const st=h.presence;
+ if(st.ph==='rev')return renderRev(st.rv,pname(h));
  if(st.ph==='end'){if(RC)lastMiss=RC.missed;RC=null;return showEnd(st.sc||{},lastMiss,st.fb)}
  if(st.ph==='race'){
   if(!RC||RC.g!==st.g){if(Array.isArray(st.dk))startRace(st.g,st.dk.filter(i=>Number.isInteger(i)&&Q[i]),st.d);return}
@@ -757,6 +797,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.ts!==undefined){askTutor(b.dataset.ts);return}
  if(b.id==='tmc'){$('tm').hidden=true;return}
  if(b.id==='ltutor'){openTutor({topic:T[LT]});return}
+ if(b.dataset.rv!==undefined){S.rv=b.dataset.rv==='1';chips();save();return}
  if(b.dataset.lt!==undefined){LT=+b.dataset.lt;renderLearn();try{$('cards').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}return}
  if(b.dataset.t!==undefined){const t=+b.dataset.t;
   if(t<0)S.sel=S.sel.length===T.length?[]:T.map((_,i)=>i);
@@ -779,6 +820,10 @@ document.addEventListener('click',e=>{
   case'lprev':$('cards').scrollBy({left:-$('cards').clientWidth,behavior:'smooth'});break;
   case'lnext':$('cards').scrollBy({left:$('cards').clientWidth,behavior:'smooth'});break;
   case'lquiz':S.sel=[LT];S.count='All';S.qo='rand';chips();startLocal();break;
+  case'rprev':if(M==='host'&&H.ri>0){H.ri--;pushHost();renderRev()}break;
+  case'rnext':if(M==='host'&&H.ri<H.rc.length-1){H.ri++;pushHost();renderRev()}break;
+  case'rgo':if(M==='host'&&H.ph==='rev')beginQuiz();break;
+  case'rtutor':{const c=L[curRev];openTutor({topic:c?T[c[0]]+' ('+c[1]+')':'ISAD'})}break;
   case'xmc':$('xm').hidden=true;break;
   case'back1':$('step1').hidden=false;$('hero1').hidden=false;$('learnlink').hidden=false;$('step2').hidden=true;break;
   case'go2':role==='host'?hostLive():joinLive();break;
@@ -787,7 +832,7 @@ document.addEventListener('click',e=>{
   case'next':RC&&!RC.fin?raceNext():live?nextLive():nextLocal();break;
   case'endnow':finishRace();break;
   case'quit':live?endLive():endLocal();break;
-  case'replay':if(M==='host'){RC=null;H.fb=null;H.ph='lobby';myA=null;pushHost();renderLobby()}else startLocal();break;
+  case'replay':if(M==='host'){curRev=-1;RC=null;H.fb=null;H.ph='lobby';myA=null;pushHost();renderLobby()}else startLocal();break;
   case'again':case'leave':
    clearInterval(timer);
    if(rm){rm.leave().catch(()=>{});rm=null}
@@ -798,6 +843,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!$('tm').hidden){$('tm').hidden=true;return}
  if(e.key==='Escape'&&!$('xm').hidden){$('xm').hidden=true;return}
  if(!$('tm').hidden)return;
+ if(!$('rev').hidden&&M==='host'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){$(e.key==='ArrowRight'?'rnext':'rprev').click();return}
  if(!$('learn').hidden&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){$(e.key==='ArrowRight'?'lnext':'lprev').click();return}
  if(e.key==='Enter'&&!$('step2').hidden&&!$('setup').hidden&&(e.target.id==='me'||e.target.id==='code')){$('go2').click();return}
  if($('play').hidden)return;const k='abcd'.indexOf(e.key.toLowerCase());if(k<0)return;
