@@ -11,6 +11,7 @@ When a question is NOT about ISAD, answer it directly and do not bring ISAD into
 Use simple, plain English. Keep answers short and clear (about 4 to 8 sentences, or a short list),
 unless the student asks for more detail. Do not use markdown headings or tables.`;
 
+const VOICE = `\n\nTHIS IS A LIVE SPOKEN CONVERSATION. Your reply will be read aloud. Answer like a friendly person talking: 1 to 3 short sentences, no lists, no bullet points, no symbols, no emojis. Reply in the same language the student speaks (English or French). If you need more detail, give the key idea and ask if they want more.`;
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
 module.exports = async function handler(req, res) {
@@ -53,9 +54,9 @@ module.exports = async function handler(req, res) {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
+        systemInstruction: { parts: [{ text: SYSTEM + (body.mode === "voice" ? VOICE : "") }] },
         contents: msgs,
-        generationConfig: { maxOutputTokens: 1000 }
+        generationConfig: { maxOutputTokens: body.mode === "voice" ? 350 : 1000 }
       })
     });
     const data = await r.json().catch(() => ({}));
