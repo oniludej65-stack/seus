@@ -270,11 +270,24 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 .row2.u{align-self:flex-end}
 .row2.a{align-self:flex-start}
 .row2 .av{width:28px;height:28px;flex:none;margin-bottom:2px}
-.msg{padding:11px 15px;border-radius:18px;white-space:pre-wrap;font-size:15.5px;line-height:1.6;min-width:0}
-.row2.u .msg{background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.msg{padding:11px 15px;border-radius:18px;font-size:15.5px;line-height:1.6;min-width:0}
+.row2.u .msg{white-space:pre-wrap;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
 .row2.a .msg{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg img{display:block;max-width:min(240px,100%);border-radius:12px;margin-bottom:6px}
 .msg audio{display:block;max-width:240px;height:36px}
+.tx p{margin:0 0 8px}.tx p:last-child{margin-bottom:0}
+.tx ul,.tx ol{margin:4px 0 8px;padding-left:20px}.tx li{margin:3px 0}
+.tx code{background:var(--hdr);padding:1px 5px;border-radius:5px;font-size:.92em}
+.tx pre{background:#0f1720;color:#e6edf3;padding:10px 12px;border-radius:10px;overflow-x:auto;margin:6px 0;font-size:13.5px;white-space:pre}
+.tx pre code{background:none;padding:0;color:inherit}
+.acts2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acts2 .say{margin-top:0;text-decoration:none;background:transparent}
+.msg img.gen{max-width:100%;width:420px;border-radius:14px}
+.srcs{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.srcs small{color:var(--mut);font-size:12px;width:100%}
+.srcs a{font-size:12.5px;color:var(--acc);border:1px solid var(--line2);border-radius:14px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.tlab{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}
+#timode[aria-pressed=true]{color:#fff;background:var(--acc)}
 .msg .say{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:30px;padding:3px 11px;font-size:13px;border-radius:20px;border:1px solid var(--line2);color:var(--mut)}
 .err{align-self:center;color:var(--bad);font-size:14px;text-align:center;max-width:90%}
 .typing{display:inline-flex;gap:5px;padding:4px 2px}
@@ -354,12 +367,13 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <form id="tform">
 <button type="button" class="icb" id="timg" aria-label="Send a photo" title="Send a photo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
 <input type="file" id="tfile" accept="image/*" hidden>
+<button type="button" class="icb" id="timode" aria-pressed="false" aria-label="Create an image" title="Create an image"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
 <button type="button" class="icb" id="tmic" aria-label="Record a voice note" title="Voice note"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
 <button type="button" class="icb" id="ttalk" aria-label="Talk with the tutor" title="Talk live"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 9v6M16 4v16M20 10v4"/></svg></button>
 <input id="tin" placeholder="Message the tutor…" maxlength="500" autocomplete="off" aria-label="Your message">
 <button class="go" id="tsend" type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 </form>
-<p class="hint" id="thint">Tap <b>||||</b> to talk live, the mic for a voice note, or the camera for a photo.</p>
+<p class="hint" id="thint">✦ create images · ||| talk live · mic voice note · camera photo</p>
 </div>
 <div id="thist" hidden>
 <div class="th"><button class="icb" id="thback" aria-label="Back to chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><div><h2>Your chats</h2><div class="st"><span>Saved on this phone</span></div></div><div class="acts"><button class="go" id="tnew2" style="min-height:38px;padding:6px 16px;border-radius:20px;font-size:14px">New chat</button></div></div>
@@ -872,26 +886,29 @@ let TC=null,TM=[],tBusy=false,CH=[],CUR=null;
 try{CH=JSON.parse(localStorage.getItem('seus-chats')||'[]');if(!Array.isArray(CH))CH=[]}catch(e){CH=[]}
 CH=CH.filter(c=>c&&c.ctx&&Array.isArray(c.msgs)&&typeof c.id==='string');
 function tKey(ctx){return ctx.question?'q:'+ctx.question.slice(0,60):'t:'+(ctx.topic||'general')}
-function saveChats(){try{localStorage.setItem('seus-chats',JSON.stringify(CH.filter(c=>c.msgs.length).slice(0,40).map(c=>({...c,msgs:c.msgs.slice(-40)}))))}catch(e){}}
+function saveChats(){
+ const pack=keepImgs=>{let n=0;return JSON.stringify(CH.filter(c=>c.msgs.length).slice(0,40).map(c=>({...c,msgs:c.msgs.slice(-40).map(m=>{if(m.img){n++;if(n>keepImgs)return {...m,img:''}}return m})})))};
+ for(const k of [12,6,2,0]){try{localStorage.setItem('seus-chats',pack(k));return}catch(e){}}
+}
 function tSave(){
  if(!CUR)return;CUR.t=Date.now();
  if(CUR.auto){const f=CUR.msgs.find(m=>m.role==='user');if(f){const t=f.text.replace(/^\[(Photo|Voice note)\]\s*/,'');CUR.title=(t||(f.text.startsWith('[Voice')?'Voice note':'Photo')).slice(0,60);CUR.auto=false}}
  CH=[CUR,...CH.filter(c=>c!==CUR)];saveChats();
 }
 function newChat(ctx){CUR={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),key:tKey(ctx),ctx,title:'',auto:true,msgs:[],t:Date.now()};CH=[CUR,...CH];return CUR}
-function useChat(c){CUR=c;TC=c.ctx;TM=c.msgs;renderChat()}
+function useChat(c){CUR=c;TC=c.ctx;TM=c.msgs;renderChat();if(typeof setImgMode==='function'&&$('timode'))setImgMode(false)}
 function openTutor(ctx){
  const c=CH.find(x=>x.key===tKey(ctx));useChat(c||newChat(ctx));
  pendImg=null;showPend();setSpk();$('thist').hidden=true;$('tm').hidden=false;setTimeout(()=>$('tin').focus(),80);
 }
-function sugFor(ctx){return ctx.question?(ctx.picked&&ctx.picked!==ctx.correct?['Why is my answer wrong?','Explain the right answer simply','Give me a real-life example']:['Explain this simply','Give me a real-life example','Ask me a harder question']):ctx.topic==='general'?['How can I succeed in my studies?','Make me a weekly study timetable','How do I stop procrastinating?']:['Explain '+ctx.topic+' simply','Give me a real-life example','Quiz me with one question']}
+function sugFor(ctx){return ctx.question?(ctx.picked&&ctx.picked!==ctx.correct?['Why is my answer wrong?','Explain the right answer simply','Give me a real-life example']:['Explain this simply','Give me a real-life example','Ask me a harder question']):ctx.topic==='general'?['How can I succeed in my studies?','Make me a weekly study timetable','Create an image of a DFD for a school library']:['Explain '+ctx.topic+' simply','Give me a real-life example','Quiz me with one question']}
 function renderChat(){
  const ctx=TC,tc=$('tctx');
  tc.textContent=ctx.question?'About this question: '+ctx.question:ctx.topic&&ctx.topic!=='general'?'Topic: '+ctx.topic:'';tc.hidden=!tc.textContent;
  const L=$('tlog');L.innerHTML='';
  if(!TM.length){
   L.innerHTML=`<div class="empty">${AVS}<h3>How can I help you today?</h3><p>${ctx.question?'Ask anything about this question, or anything else.':'Ask about any course, exams, study tips or careers. You can type, talk or send a photo.'}</p><div class="sg">${sugFor(ctx).map(t=>`<button type="button" data-ts="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
- }else for(const m of TM)addMsg(m.role==='user'?'u':'a',m.role==='user'?m.text.replace(/^\[Photo\]\s*/,'📷 ').replace(/^\[Voice note\]$/,'🎙️ Voice note'):m.text,m.role==='model'?{say:true}:null);
+ }else for(const m of TM){if(m.role==='user')addMsg('u',m.text.replace(/^\[Photo\]\s*/,'📷 ').replace(/^\[Voice note\]$/,'🎙️ Voice note').replace(/^\[Create image\]\s*/,'🎨 Create image: '));else if(m.img!==undefined)m.img?addMsg('a',m.cap||'',{img:m.img,dl:m.img}):addMsg('a','🖼️ (Image no longer saved on this phone) '+(m.cap||''),{});else addMsg('a',m.text,{say:true,sources:m.sources})}
  L.scrollTop=L.scrollHeight;
 }
 function ago(t){const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'}
@@ -901,50 +918,72 @@ function renderHist(){
 }
 let pendImg=null,rec=null,recStream=null,recChunks=[],recStart=0,recTimer=null,speakOn=false;
 try{speakOn=localStorage.getItem('seus-speak')==='1'}catch(e){}
+function md(t){
+ const e=esc(String(t));const blocks=[];
+ let h=e.replace(/```(\w*)\n?([\s\S]*?)```/g,(m,l,c)=>{blocks.push('<pre><code>'+c.replace(/\n$/,'')+'</code></pre>');return '\u0000'+(blocks.length-1)+'\u0000'});
+ h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g,'$1<i>$2</i>');
+ const out=[];let list=null;
+ for(const line of h.split('\n')){
+  const ul=line.match(/^\s*[-*•]\s+(.*)/),ol=line.match(/^\s*(\d+)[.)]\s+(.*)/);
+  if(ul||ol){const tag=ul?'ul':'ol';if(!list||list.tag!==tag){if(list)out.push('</'+list.tag+'>');list={tag};out.push('<'+tag+'>')}out.push('<li>'+(ul?ul[1]:ol[2])+'</li>');continue}
+  if(list){out.push('</'+list.tag+'>');list=null}
+  out.push(line.trim()?'<p>'+line.replace(/^#{1,6}\s*/,'')+'</p>':'');
+ }
+ if(list)out.push('</'+list.tag+'>');
+ return out.join('').replace(/<p>\u0000(\d+)\u0000<\/p>|\u0000(\d+)\u0000/g,(m,a,b2)=>blocks[+(a??b2)]);
+}
 function addMsg(c,t,extra){
  const L=$('tlog');const em=L.querySelector('.empty');if(em)em.remove();
  if(c==='e'){const d=document.createElement('div');d.className='err';d.textContent=t;L.appendChild(d);L.scrollTop=L.scrollHeight;return d}
  const row=document.createElement('div');row.className='row2 '+c;
  if(c==='a')row.insertAdjacentHTML('beforeend',AVS);
  const d=document.createElement('div');d.className='msg';
- if(extra&&extra.typing)d.innerHTML='<span class="typing" aria-label="Typing"><span></span><span></span><span></span></span>';
- if(extra&&extra.img){const im=document.createElement('img');im.src=extra.img;im.alt='Your photo';d.appendChild(im)}
+ if(extra&&extra.typing)d.innerHTML='<span class="typing" aria-label="Typing"><span></span><span></span><span></span></span>'+(extra.label?'<small class="tlab">'+esc(extra.label)+'</small>':'');
+ if(extra&&extra.img){const im=document.createElement('img');im.src=extra.img;im.alt=c==='a'?'Image created by the AI':'Your photo';if(c==='a')im.className='gen';d.appendChild(im)}
  if(extra&&extra.audio){const au=document.createElement('audio');au.controls=true;au.src=extra.audio;d.appendChild(au)}
- if(t){const sp=document.createElement('span');sp.className='tx';sp.textContent=t;d.appendChild(sp)}
- if(c==='a'&&extra&&extra.say){const bt=document.createElement('button');bt.type='button';bt.className='say';bt.textContent='▶ Listen';bt.dataset.say='1';d.appendChild(document.createElement('br'));d.appendChild(bt)}
- row.appendChild(d);L.appendChild(row);L.scrollTop=L.scrollHeight;return row;
+ if(t){const sp=document.createElement('div');sp.className='tx';if(c==='a')sp.innerHTML=md(t);else sp.textContent=t;d.appendChild(sp)}
+ if(c==='a'&&extra&&Array.isArray(extra.sources)&&extra.sources.length){const sv=document.createElement('div');sv.className='srcs';sv.innerHTML='<small>Sources</small>'+extra.sources.filter(x=>x&&/^https:\/\//.test(x.uri)).map(x=>`<a href="${esc(x.uri)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join('');d.appendChild(sv)}
+ if(c==='a'&&extra&&(extra.say||extra.img)){const ac=document.createElement('div');ac.className='acts2';
+  if(extra.img&&extra.dl&&/^data:image\//.test(extra.dl))ac.insertAdjacentHTML('beforeend',`<a class="say" download="seus-image.png" href="${extra.dl}">⬇ Download</a>`);
+  if(t&&extra.say)ac.insertAdjacentHTML('beforeend','<button type="button" class="say" data-say="1">▶ Listen</button><button type="button" class="say" data-copy="1">Copy</button>');
+  if(extra.say)ac.insertAdjacentHTML('beforeend','<button type="button" class="say regen" data-regen="1" hidden>↻ Try again</button>');
+  d.appendChild(ac)}
+ row.appendChild(d);L.appendChild(row);L.scrollTop=L.scrollHeight;markLast();return row;
 }
+function markLast(){const rs=[...$('tlog').querySelectorAll('.regen')];const lastIsModel=TM.length&&TM[TM.length-1].role==='model'&&!TM[TM.length-1].img;rs.forEach((b,i)=>b.hidden=!(i===rs.length-1&&lastIsModel&&!tBusy))}
+function plain(t){return String(t).replace(/```[\s\S]*?```/g,' ').replace(/[*_`#>]/g,'').replace(/^\s*[-•]\s+/gm,'')}
 function speak(text){
  try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();
   const fr=(String(text).match(/\b(le|la|les|est|vous|je|une|des|pour|avec|dans|c'est)\b/gi)||[]).length>3;
-  const u=new SpeechSynthesisUtterance(String(text).slice(0,1500));u.lang=fr?'fr-FR':'en-GB';u.rate=1;
+  const u=new SpeechSynthesisUtterance(plain(text).slice(0,1500));u.lang=fr?'fr-FR':'en-GB';u.rate=1;
   const v=ss.getVoices().find(v=>v.lang&&v.lang.startsWith(fr?'fr':'en'));if(v)u.voice=v;ss.speak(u)}catch(e){}
 }
 function setSpk(){$('tspk').setAttribute('aria-pressed',String(speakOn));$('tspk').title=speakOn?'Voice replies are on':'Read answers aloud'}
-async function askTutor(text,media,live){
- text=String(text||'').trim().slice(0,500);if((!text&&!media)||tBusy)return null;let out=null;
+async function askTutor(text,media,live,resend){
+ text=String(text||'').trim().slice(0,500);if((!text&&!media&&!resend)||tBusy)return null;let out=null;
  tBusy=true;$('tsend').disabled=true;$('tin').value='';
  let label=text;
  if(media&&media.kind==='img')label='[Photo] '+(text||'Please help me with this photo.');
  if(media&&media.kind==='voice')label='[Voice note]';
  const isV=media&&media.kind==='voice';
- const ub=addMsg('u',isV?(live?'🎙️ …':''):label.replace(/^\[Photo\] /,''),media&&!(isV&&live)?{img:media.kind==='img'?media.url:null,audio:isV?media.url:null}:null);
- const um={role:'user',text:label};TM.push(um);
+ let ub=null,um=null;
+ if(!resend){ub=addMsg('u',isV?(live?'🎙️ …':''):label.replace(/^\[Photo\] /,''),media&&!(isV&&live)?{img:media.kind==='img'?media.url:null,audio:isV?media.url:null}:null);
+ um={role:'user',text:label};TM.push(um);}
  const w=addMsg('a','',{typing:true});
- const fail=m=>{w.remove();addMsg('e',m);TM.pop()};
+ const fail=m=>{w.remove();addMsg('e',m);if(!resend)TM.pop()};
  try{
-  const body={context:TC,messages:TM};if(live)body.mode='voice';if(media)body.media={mime:media.mime,data:media.data};
+  const body={context:TC,messages:TM.map(m=>({role:m.role,text:m.text}))};if(live)body.mode='voice';if(media)body.media={mime:media.mime,data:media.data};
   const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.text)fail(r.status===413?'That file is too big. Try a shorter voice note or another photo.':d.error==='no_key'?'The AI tutor is not switched on yet. The host needs to add the Gemini key in Vercel.':d.error==='busy'?'The tutor is busy right now. Wait a few seconds and try again.':'The tutor could not answer. Check your internet and try again.');
-  else{if(isV&&!String(d.heard||'').trim()&&live){ub.remove();TM.pop();w.remove();const m2=addMsg('a',d.text.replace(/\*\*/g,''),{say:true});out=d.text;tBusy=false;$('tsend').disabled=false;return out}
+  else{if(isV&&!String(d.heard||'').trim()&&live){ub.remove();TM.pop();w.remove();const m2=addMsg('a',d.text,{say:true});out=d.text;tBusy=false;$('tsend').disabled=false;return out}
   if(isV&&d.heard){const h=String(d.heard).trim();um.text=h||label;let tx=ub.querySelector('.tx');if(!tx){tx=document.createElement('span');tx.className='tx';ub.querySelector('.msg').appendChild(tx)}tx.textContent=h}
-  const clean=d.text.replace(/\*\*/g,'');w.remove();addMsg('a',clean,{say:true});TM.push({role:'model',text:clean});tSave();out=clean;if(!live&&(speakOn||(media&&media.kind==='voice')))speak(clean)}
+  const clean=d.text;const src=Array.isArray(d.sources)?d.sources.slice(0,5):[];w.remove();TM.push({role:'model',text:clean,sources:src});addMsg('a',clean,{say:true,sources:src});tSave();out=clean;if(!live&&(speakOn||(media&&media.kind==='voice')))speak(clean)}
  }catch(e){fail('The tutor could not answer. Check your internet and try again.')}
- tBusy=false;$('tsend').disabled=false;$('tlog').scrollTop=$('tlog').scrollHeight;
+ tBusy=false;$('tsend').disabled=false;$('tlog').scrollTop=$('tlog').scrollHeight;markLast();
  return out;
 }
-$('tform').addEventListener('submit',e=>{e.preventDefault();const m=pendImg;pendImg=null;showPend();askTutor($('tin').value,m)});
+$('tform').addEventListener('submit',e=>{e.preventDefault();const v=$('tin').value,m=pendImg;if(imgMode||IMGRX.test(v.trim())){if(!v.trim()){$('tin').focus();return}pendImg=null;showPend();genImage(v,m);return}pendImg=null;showPend();askTutor(v,m)});
 function showPend(){const p=$('tpend');if(!pendImg){p.hidden=true;p.innerHTML='';return}p.hidden=false;p.innerHTML=`<img src="${pendImg.url}" alt="Photo to send"><span>Photo ready. Add a question, then send.</span><button type="button" id="tpx">Remove</button>`}
 function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const du=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);res({kind:'img',mime:'image/jpeg',data:du.split(',')[1],url:du})};im.onerror=()=>rej();im.src=url})}
 $('tfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{pendImg=await shrink(f);showPend();$('tin').focus()}catch(x){addMsg('e','Could not open that photo. Try another one.')}});
@@ -974,6 +1013,29 @@ async function toggleRec(){
  const tick=()=>{const s=Math.floor((Date.now()-recStart)/1000);$('tin').placeholder=`Recording… ${s}s (tap the mic to send)`;if(s>=60)rec&&rec.stop()};tick();recTimer=setInterval(tick,500);
 }
 function qctx(qi,picked){const q=Q[qi];return{topic:T[q[0]],question:q[1],options:q[2],correct:q[2][0],picked:picked>=0&&picked!=null?q[2][picked]:'',explanation:q[3]}}
+/* ---------- image creation ---------- */
+let imgMode=false;
+const IMGRX=/^(please\s+)?(can you\s+|could you\s+)?(generate|create|draw|make|design|paint|sketch|produce)\b.{0,40}\b(image|picture|photo|drawing|illustration|poster|logo|diagram|art|wallpaper|flyer|banner|cartoon)s?\b/i;
+function setImgMode(on){imgMode=on;$('timode').setAttribute('aria-pressed',String(on));$('tin').placeholder=on?'Describe the image to create…':'Message the tutor…'}
+function thumb(src,max){return new Promise(r=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.8))};im.onerror=()=>r(null);im.src=src})}
+async function genImage(prompt,ref){
+ prompt=String(prompt||'').trim().slice(0,800);if(!prompt||tBusy)return;
+ tBusy=true;$('tsend').disabled=true;$('tin').value='';setImgMode(false);
+ addMsg('u','🎨 Create image: '+prompt,ref?{img:ref.url}:null);
+ const um={role:'user',text:'[Create image] '+prompt};TM.push(um);
+ const w=addMsg('a','',{typing:true,label:'Creating your image… this can take 10 to 20 seconds.'});
+ try{
+  const body={prompt};if(ref)body.image={mime:ref.mime,data:ref.data};
+  const r=await fetch('/api/image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  w.remove();
+  if(!r.ok||!d.data){TM.pop();addMsg('e',d.error==='no_quota'?'Image creation is not available on the free Gemini plan. The host needs to turn on billing for the Gemini key in Google AI Studio.':d.error==='no_key'?'The AI tutor is not switched on yet.':d.error==='busy'?'Too many requests right now. Wait a minute and try again.':d.error==='no_image'?'The AI could not make that image. Try describing it differently.':'Could not create the image. Check your internet and try again.')}
+  else{const full='data:'+d.mime+';base64,'+d.data;const small=await thumb(full,640);const cap=(d.text||'').trim();
+   TM.push({role:'model',text:'[I created an image of: '+prompt+']',img:small||'',cap});
+   addMsg('a',cap,{img:full,dl:full});tSave()}
+ }catch(e){w.remove();TM.pop();addMsg('e','Could not create the image. Check your internet and try again.')}
+ tBusy=false;$('tsend').disabled=false;markLast();
+}
 /* ---------- live voice conversation ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const PAUSE=2400;
@@ -1052,7 +1114,7 @@ function speakThen(text,done){
  let fired=false;const fin=()=>{if(!fired){fired=true;done()}};
  try{const ss=window.speechSynthesis;if(!ss)return fin();ss.cancel();
   const fr=TK.lang.startsWith('fr')||(String(text).match(/\b(le|la|les|est|vous|je|une|des|pour|avec|dans|c'est)\b/gi)||[]).length>3;
-  const u=new SpeechSynthesisUtterance(String(text).slice(0,1200));u.lang=fr?'fr-FR':'en-US';u.rate=1.02;
+  const u=new SpeechSynthesisUtterance(plain(text).slice(0,1200));u.lang=fr?'fr-FR':'en-US';u.rate=1.02;
   const vs=ss.getVoices(),v=vs.find(v=>v.lang&&v.lang.startsWith(fr?'fr':'en')&&/natural|google|premium|enhanced/i.test(v.name))||vs.find(v=>v.lang&&v.lang.startsWith(fr?'fr':'en'));if(v)u.voice=v;
   u.onend=fin;u.onerror=fin;ss.speak(u);
   setTimeout(()=>{if(!ss.speaking&&!ss.pending)fin()},1500);
@@ -1210,12 +1272,15 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;audio();
  if(b.dataset.x!==undefined){openX(+b.dataset.x);return}
  if(b.dataset.tq!==undefined){openTutor(qctx(+b.dataset.tq,+b.dataset.tp));return}
- if(b.dataset.ts!==undefined){askTutor(b.dataset.ts);return}
+ if(b.dataset.ts!==undefined){IMGRX.test(b.dataset.ts)?genImage(b.dataset.ts):askTutor(b.dataset.ts);return}
  if(b.id==='tmc'){stopTalk();$('tm').hidden=true;if(rec)try{rec.onstop=null;rec.stop()}catch(x){};rec=null;stopTracks();clearInterval(recTimer);$('tmic').classList.remove('rec');$('tin').disabled=false;try{speechSynthesis.cancel()}catch(x){}return}
  if(b.id==='thbt'){apSync();$('appr').hidden=false;return}
  if(b.id==='apx'){$('appr').hidden=true;return}
  if(b.classList.contains('sw')&&b.dataset.color){setColor(b.dataset.color);return}
  if(b.dataset.mode){setMode(b.dataset.mode);return}
+ if(b.id==='timode'){setImgMode(!imgMode);$('tin').focus();return}
+ if(b.dataset.copy){const t=b.closest('.msg')?.querySelector('.tx')?.innerText||'';try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1500)})}catch(x){}return}
+ if(b.dataset.regen){if(tBusy)return;const lm=TM[TM.length-1];if(lm&&lm.role==='model'){TM.pop();const rows=$('tlog').querySelectorAll('.row2.a');rows[rows.length-1]?.remove();askTutor('',null,false,true)}return}
  if(b.id==='ttalk'){startTalk();return}
  if(b.id==='tkend'){stopTalk();return}
  if(b.id==='tkmode'){if(!SR){$('tksub').textContent='Live words are not available in this browser.';return}TK.acc_mode=TK.acc_mode==='ai'?'live':'ai';try{localStorage.setItem('seus-talkmode',TK.acc_mode)}catch(x){}tkLangBtns();if(TK.on&&TK.state==='listening'){removeLive();try{TK.sr&&TK.sr.abort()}catch(x){}vadStop();tkListen()}return}
@@ -1224,7 +1289,7 @@ document.addEventListener('click',e=>{
  if(b.id==='timg'){$('tfile').click();return}
  if(b.id==='tmic'){toggleRec();return}
  if(b.id==='tpx'){pendImg=null;showPend();return}
- if(b.dataset.say){speak(b.closest('.msg')?.querySelector('.tx')?.textContent||'');return}
+ if(b.dataset.say){speak(b.closest('.msg')?.querySelector('.tx')?.innerText||'');return}
  if(b.id==='tspk'){speakOn=!speakOn;try{localStorage.setItem('seus-speak',speakOn?'1':'0')}catch(x){}setSpk();if(!speakOn)try{speechSynthesis.cancel()}catch(x){}return}
  if(b.id==='tnew'||b.id==='tnew2'){stopTalk();if(TM.length)useChat(newChat(TC||{topic:'general'}));$('thist').hidden=true;$('tin').focus();return}
  if(b.id==='thbtn'){stopTalk();renderHist();$('thist').hidden=false;return}
