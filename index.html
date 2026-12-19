@@ -8,7 +8,7 @@
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <meta name="claude:search" content="A live multiplayer multiple-choice quiz on Information Systems Analysis and Design, databases and Python for a small study group. A host shares a game code, everyone joins on their own phone and answers four-option questions, with a timer, a live scoreboard and a short explanation after each answer. Burgundy and off-white game-show look. Also known as a trivia battle, revision game or exam practice quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23800020%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3ES%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg class='f' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='64' height='64' rx='17' fill='%23800020'/%3E%3Cpath d='M42 21.5c-2.2-3.4-5.8-5.2-10.2-5.2-5.9 0-10.1 3.1-10.1 7.9 0 10.6 20.6 6.3 20.6 16.6 0 4.9-4.3 7.9-10.4 7.9-4.8 0-8.9-2-11.2-5.6' fill='none' stroke='%23fff' stroke-width='5.5' stroke-linecap='round'/%3E%3Ccircle cx='13' cy='13' r='3.2' fill='%23F7F4F1'/%3E%3Ccircle cx='51' cy='13' r='3.2' fill='%23F7F4F1'/%3E%3Ccircle cx='13' cy='51' r='3.2' fill='%23F7F4F1'/%3E%3Ccircle cx='51' cy='51' r='3.2' fill='%23F7F4F1'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F7F4F1,#1b1719);--ink:light-dark(#2a2326,#ece6e3);--mut:light-dark(#6b6266,#b3a9ac);--acc:light-dark(#800020,#b04a5f);--card:light-dark(#ffffff,#252022);--ok:light-dark(#2f7a4f,#5cc28a);--bad:light-dark(#9b2335,#e0798a);--hdr:light-dark(#F1E5E3,#2a1d21);--line:light-dark(#e6dcd8,#3a3134);--line2:light-dark(#cfc2bd,#4d4246)}
@@ -23,6 +23,50 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);transition:opacity .8s ease,visibility .8s}
+#splash.out{opacity:0;visibility:hidden}
+#splash.gone{display:none}
+.sp-in{text-align:center;padding:24px}
+.sp-logo{width:104px;height:104px;display:block;margin:0 auto 22px;animation:spLogo .9s cubic-bezier(.2,.8,.2,1) both}
+.sp-logo .lg-s{stroke-dasharray:100;stroke-dashoffset:100;animation:spDraw 1s .35s ease-out forwards}
+.sp-logo .lg-d{opacity:0;transform-box:fill-box;transform-origin:center;animation:spDot .45s ease-out forwards}
+.sp-logo .lg-d:nth-of-type(1){animation-delay:1.05s}.sp-logo .lg-d:nth-of-type(2){animation-delay:1.15s}.sp-logo .lg-d:nth-of-type(3){animation-delay:1.25s}.sp-logo .lg-d:nth-of-type(4){animation-delay:1.35s}
+.sp-word{display:flex;justify-content:center;gap:.18em;font:700 clamp(46px,11vw,72px)/1 "Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);letter-spacing:.06em}
+.sp-word span{opacity:0;transform:translateY(18px);animation:spUp .6s cubic-bezier(.2,.8,.2,1) forwards}
+.sp-word span:nth-child(1){animation-delay:.9s}.sp-word span:nth-child(2){animation-delay:1s}.sp-word span:nth-child(3){animation-delay:1.1s}.sp-word span:nth-child(4){animation-delay:1.2s}
+.sp-tag{margin:14px 0 0;color:var(--mut);font-size:15px;letter-spacing:.03em;opacity:0;animation:spFade .7s 1.6s ease forwards}
+.sp-line{width:0;height:2px;background:var(--acc);margin:16px auto 0;border-radius:2px;animation:spLine .8s 1.5s ease-out forwards}
+@keyframes spLogo{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spDot{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes spUp{to{opacity:1;transform:none}}
+@keyframes spFade{to{opacity:1}}
+@keyframes spLine{to{width:120px}}
+body.intro main,body.intro header{opacity:0}
+main,header{transition:opacity .9s ease .15s}
+</style>
+<div class="sp-in">
+<svg class="sp-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" style="fill:var(--acc)"/><path class="lg-s" pathLength="100" d="M42 21.5c-2.2-3.4-5.8-5.2-10.2-5.2-5.9 0-10.1 3.1-10.1 7.9 0 10.6 20.6 6.3 20.6 16.6 0 4.9-4.3 7.9-10.4 7.9-4.8 0-8.9-2-11.2-5.6" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle class="lg-d" cx="13" cy="13" r="3.2" fill="#F7F4F1"/><circle class="lg-d" cx="51" cy="13" r="3.2" fill="#F7F4F1"/><circle class="lg-d" cx="13" cy="51" r="3.2" fill="#F7F4F1"/><circle class="lg-d" cx="51" cy="51" r="3.2" fill="#F7F4F1"/></svg>
+<div class="sp-word"><span>S</span><span>E</span><span>U</span><span>S</span></div>
+<div class="sp-line"></div>
+<p class="sp-tag">Synergy · Excellence · Unity · Success</p>
+</div>
+<script>
+(function(){
+ const sp=document.getElementById('splash');let seen=false;
+ try{seen=sessionStorage.getItem('seus-intro')==='1';sessionStorage.setItem('seus-intro','1')}catch(e){}
+ const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(seen){sp.classList.add('gone');return}
+ document.body.classList.add('intro');
+ let done=false;
+ const end=()=>{if(done)return;done=true;sp.classList.add('out');document.body.classList.remove('intro');setTimeout(()=>sp.classList.add('gone'),900)};
+ setTimeout(end,rm?700:2900);
+ sp.addEventListener('click',end);
+})();
+</script>
+</div>
 <style>
 header{background:var(--acc);color:#fff;padding:22px 16px 26px}
 header .in,main{max-width:900px;margin:0 auto}
@@ -62,11 +106,14 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 .small{font-size:13px;color:var(--mut)}
 [hidden]{display:none!important}
 </style>
-<header><div class="in">
+<header><div class="in hd">
+<svg class="hd-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="17" style="fill:var(--acc)"/><path class="lg-s" pathLength="100" d="M42 21.5c-2.2-3.4-5.8-5.2-10.2-5.2-5.9 0-10.1 3.1-10.1 7.9 0 10.6 20.6 6.3 20.6 16.6 0 4.9-4.3 7.9-10.4 7.9-4.8 0-8.9-2-11.2-5.6" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle class="lg-d" cx="13" cy="13" r="3.2" fill="#F7F4F1"/><circle class="lg-d" cx="51" cy="13" r="3.2" fill="#F7F4F1"/><circle class="lg-d" cx="13" cy="51" r="3.2" fill="#F7F4F1"/><circle class="lg-d" cx="51" cy="51" r="3.2" fill="#F7F4F1"/></svg>
+<div>
 <p class="brand">SEUS study team</p>
 <h1>ISAD quiz battle</h1>
 <p class="full">Information Systems Analysis and Design</p>
 <p class="tag">Revise together, then battle on your own phone.</p>
+</div>
 </div></header>
 <main>
 <section id="setup">
@@ -239,6 +286,9 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 
 <style>
 /* calmer, roomier layout */
+.hd{display:flex;align-items:center;gap:18px}
+.hd-logo{width:60px;height:60px;flex:none}
+@media(max-width:480px){.hd-logo{width:48px;height:48px}.hd{gap:14px}}
 body{font-size:17px;line-height:1.65}
 h1,h2,.big{font-weight:700;letter-spacing:-.01em;line-height:1.15}
 header{background:var(--hdr);color:var(--ink);padding:30px 20px 32px;border-bottom:1px solid var(--line)}
