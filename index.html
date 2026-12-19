@@ -130,7 +130,7 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <button class="go" id="pickhost"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true" style="margin-bottom:auto"><path d="M3 18h18L19 7l-4.5 4L12 4l-2.5 7L5 7z"/></svg>Host game<small>Start a game and get a code for your team.</small></button>
 <button id="pickjoin"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom:auto"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Join as player<small>Type the code your host sends you.</small></button>
 </div>
-<div id="learnlink" style="text-align:center;margin-top:18px"><button id="picklearn" style="font-weight:600">Learn the topics first →</button></div>
+<div id="learnlink" style="text-align:center;margin-top:18px"><button id="picklearn" style="font-weight:600">Learn the topics first →</button> <button id="gtutor" style="font-weight:600">Ask the AI tutor</button></div>
 <div id="step2" hidden>
 <h2 id="s2t" style="font-size:38px">Host game</h2>
 <label for="me">Your name</label>
@@ -220,7 +220,7 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 .tbtn{margin-top:10px;margin-left:6px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 </style>
 <div id="tbox">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-size:24px">AI tutor</h2><p class="small" id="tctx" style="margin:2px 0 0"></p></div><button id="tmc">Close</button></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-size:24px">AI tutor</h2><p class="small" id="tctx" style="margin:2px 0 0"></p></div><div style="display:flex;gap:8px"><button id="tnew">New chat</button><button id="tmc">Close</button></div></div>
 <div id="tlog" aria-live="polite"></div>
 <div id="tsug"></div>
 <form id="tform"><input id="tin" placeholder="Ask anything about this…" maxlength="500" autocomplete="off" aria-label="Your question"><button class="go" id="tsend" type="submit">Send</button></form>
@@ -727,12 +727,16 @@ function renderRev(rv,hostName){
 }
 /* ---------- AI tutor ---------- */
 let TC=null,TM=[],tBusy=false;
+function tKey(ctx){return 'seus-chat:'+(ctx.question?'q:'+ctx.question.slice(0,60):'t:'+(ctx.topic||'general'))}
+function tSave(){try{localStorage.setItem(tKey(TC),JSON.stringify(TM.slice(-30)))}catch(e){}}
 function openTutor(ctx){
  TC=ctx;TM=[];$('tlog').innerHTML='';
- $('tctx').textContent=ctx.question?('About: '+ctx.question.slice(0,80)+(ctx.question.length>80?'…':'')):('Topic: '+ctx.topic);
- const sug=ctx.question?(ctx.picked&&ctx.picked!==ctx.correct?['Why is my answer wrong?','Explain the right answer simply','Give me a real example']:['Explain this simply','Give me a real example','Ask me a harder question']):['Explain this topic simply','Give me a real example','Quiz me with one question'];
+ try{const old=JSON.parse(localStorage.getItem(tKey(ctx))||'[]');if(Array.isArray(old))TM=old.filter(m=>m&&(m.role==='user'||m.role==='model')&&typeof m.text==='string')}catch(e){}
+ $('tctx').textContent=ctx.question?('About: '+ctx.question.slice(0,80)+(ctx.question.length>80?'…':'')):(ctx.topic==='general'?'Ask about any subject or study question':'Topic: '+ctx.topic);
+ const sug=ctx.question?(ctx.picked&&ctx.picked!==ctx.correct?['Why is my answer wrong?','Explain the right answer simply','Give me a real example']:['Explain this simply','Give me a real example','Ask me a harder question']):ctx.topic==='general'?['How can I succeed in my studies?','Make me a study timetable','How do I stop procrastinating?']:['Explain this topic simply','Give me a real example','Quiz me with one question'];
  $('tsug').innerHTML=sug.map(t=>`<button type="button" data-ts="${esc(t)}">${esc(t)}</button>`).join('');
- addMsg('a',ctx.question?'Hi! Ask me anything about this question. Tap a suggestion or type your own.':'Hi! Ask me anything about '+ctx.topic+'.');
+ addMsg('a',ctx.question?'Hi! Ask me anything about this question, or anything else about your studies.':ctx.topic==='general'?'Hi! Ask me anything: any course, study tips, exams, careers.':'Hi! Ask me anything about '+ctx.topic+', or anything else about your studies.');
+ for(const m of TM)addMsg(m.role==='user'?'u':'a',m.text);
  $('tm').hidden=false;setTimeout(()=>$('tin').focus(),50);
 }
 function addMsg(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('tlog').appendChild(d);$('tlog').scrollTop=$('tlog').scrollHeight;return d}
@@ -745,7 +749,7 @@ async function askTutor(text){
   const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context:TC,messages:TM})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok||!d.text){w.className='msg e';w.textContent=d.error==='no_key'?'The AI tutor is not switched on yet. The host needs to add the Gemini key in Vercel.':d.error==='busy'?'The tutor is busy right now. Wait a few seconds and try again.':'The tutor could not answer. Check your internet and try again.';TM.pop()}
-  else{w.textContent=d.text.replace(/\*\*/g,'');TM.push({role:'model',text:d.text})}
+  else{w.textContent=d.text.replace(/\*\*/g,'');TM.push({role:'model',text:d.text.replace(/\*\*/g,'')});tSave()}
  }catch(e){w.className='msg e';w.textContent='The tutor could not answer. Check your internet and try again.';TM.pop()}
  tBusy=false;$('tsend').disabled=false;$('tlog').scrollTop=$('tlog').scrollHeight;
 }
@@ -892,6 +896,8 @@ document.addEventListener('click',e=>{
  if(b.dataset.tq!==undefined){openTutor(qctx(+b.dataset.tq,+b.dataset.tp));return}
  if(b.dataset.ts!==undefined){askTutor(b.dataset.ts);return}
  if(b.id==='tmc'){$('tm').hidden=true;return}
+ if(b.id==='tnew'){TM=[];try{localStorage.removeItem(tKey(TC))}catch(x){}openTutor(TC);return}
+ if(b.id==='gtutor'){openTutor({topic:'general'});return}
  if(b.id==='ltutor'){openTutor({topic:T[LT]});return}
  if(b.dataset.rv!==undefined){S.rv=b.dataset.rv==='1';chips();save();return}
  if(b.dataset.lt!==undefined){LT=+b.dataset.lt;renderLearn();try{$('cards').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}return}

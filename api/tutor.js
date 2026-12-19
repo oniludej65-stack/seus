@@ -2,14 +2,14 @@
 // Needs the GEMINI_API_KEY environment variable (set it in Vercel → Settings → Environment Variables).
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-const SYSTEM = `You are a friendly tutor for university students in Côte d'Ivoire studying
-Information Systems Analysis and Design (ISAD), including decision making, decision support systems,
-databases and some Python. Explain in simple, plain English, as if to a classmate.
-Keep answers short: 3 to 6 sentences, or a short list. Always give one real-life example,
-for instance a shop, a school portal, a hospital or mobile money in Abidjan.
-If a quiz question is given, explain why the correct answer is right and, if the student chose
-a wrong answer, why that choice is wrong. Do not use markdown headings or tables.
-Only help with study topics. If asked something unrelated, kindly bring the student back to the course.`;
+const SYSTEM = `You are a friendly, smart study assistant for university students in Côte d'Ivoire.
+You can help with ANY question: other courses, how to study and succeed in school, exams, motivation,
+careers, coding, general knowledge, anything a student might ask.
+Their main course right now is Information Systems Analysis and Design (ISAD), so when a question is about
+ISAD, decision making, databases or Python, teach it clearly with a real-life example from daily life in Abidjan.
+When a question is NOT about ISAD, answer it directly and do not bring ISAD into it.
+Use simple, plain English. Keep answers short and clear (about 4 to 8 sentences, or a short list),
+unless the student asks for more detail. Do not use markdown headings or tables.`;
 
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
     context = `The student is studying the topic: ${clip(ctx.topic, 80)}.\n\n`;
   }
 
-  const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-10)
+  const msgs = (Array.isArray(body.messages) ? body.messages : []).slice(-16)
     .filter(m => m && (m.role === "user" || m.role === "model") && typeof m.text === "string" && m.text.trim())
     .map(m => ({ role: m.role, parts: [{ text: clip(m.text, 1500) }] }));
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") { res.status(400).json({ error: "no_question" }); return; }
@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM }] },
         contents: msgs,
-        generationConfig: { maxOutputTokens: 600 }
+        generationConfig: { maxOutputTokens: 1000 }
       })
     });
     const data = await r.json().catch(() => ({}));
