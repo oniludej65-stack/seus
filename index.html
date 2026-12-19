@@ -215,15 +215,32 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 .msg.e{align-self:center;background:transparent;color:var(--bad);font-size:14px;text-align:center}
 #tsug{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 #tsug button{flex:none;font-size:14px;min-height:38px;padding:6px 12px;border-radius:20px}
-#tform{display:flex;gap:8px}
+#tform{display:flex;gap:6px;align-items:center}
+.ib{min-width:44px;padding:0;display:grid;place-items:center;border-radius:12px}
+#tmic.rec{background:#C0392B;border-color:#C0392B;color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(192,57,43,.25)}}
+#tpend{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+#tpend img{width:52px;height:52px;object-fit:cover;border-radius:10px}
+#tpend button{min-height:34px;padding:4px 10px;font-size:13px}
+.msg img{display:block;max-width:220px;border-radius:10px;margin-bottom:6px}
+.msg audio{display:block;max-width:240px;height:36px}
+.msg .say{display:block;margin-top:8px;min-height:30px;padding:2px 10px;font-size:13px;border-radius:20px}
+#tspk[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 #tin{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
 .tbtn{margin-top:10px;margin-left:6px;background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 </style>
 <div id="tbox">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-size:24px">AI tutor</h2><p class="small" id="tctx" style="margin:2px 0 0"></p></div><div style="display:flex;gap:8px"><button id="tnew">New chat</button><button id="tmc">Close</button></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2 style="font-size:24px">AI tutor</h2><p class="small" id="tctx" style="margin:2px 0 0"></p></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="tspk" aria-pressed="false" title="Read answers aloud">Voice replies</button><button id="tnew">New chat</button><button id="tmc">Close</button></div></div>
 <div id="tlog" aria-live="polite"></div>
 <div id="tsug"></div>
-<form id="tform"><input id="tin" placeholder="Ask anything about this…" maxlength="500" autocomplete="off" aria-label="Your question"><button class="go" id="tsend" type="submit">Send</button></form>
+<div id="tpend" hidden></div>
+<form id="tform">
+<button type="button" class="ib" id="timg" aria-label="Send a photo" title="Send a photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<input type="file" id="tfile" accept="image/*" hidden>
+<button type="button" class="ib" id="tmic" aria-label="Record a voice note" title="Voice note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<input id="tin" placeholder="Type, or tap the mic to talk…" maxlength="500" autocomplete="off" aria-label="Your question">
+<button class="go" id="tsend" type="submit">Send</button>
+</form>
 </div></div>
 <section id="rev" hidden>
 <style>
@@ -736,24 +753,74 @@ function openTutor(ctx){
  const sug=ctx.question?(ctx.picked&&ctx.picked!==ctx.correct?['Why is my answer wrong?','Explain the right answer simply','Give me a real example']:['Explain this simply','Give me a real example','Ask me a harder question']):ctx.topic==='general'?['How can I succeed in my studies?','Make me a study timetable','How do I stop procrastinating?']:['Explain this topic simply','Give me a real example','Quiz me with one question'];
  $('tsug').innerHTML=sug.map(t=>`<button type="button" data-ts="${esc(t)}">${esc(t)}</button>`).join('');
  addMsg('a',ctx.question?'Hi! Ask me anything about this question, or anything else about your studies.':ctx.topic==='general'?'Hi! Ask me anything: any course, study tips, exams, careers.':'Hi! Ask me anything about '+ctx.topic+', or anything else about your studies.');
- for(const m of TM)addMsg(m.role==='user'?'u':'a',m.text);
+ for(const m of TM)addMsg(m.role==='user'?'u':'a',m.text,m.role==='model'?{say:true}:null);
+ pendImg=null;showPend();setSpk();
  $('tm').hidden=false;setTimeout(()=>$('tin').focus(),50);
 }
-function addMsg(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('tlog').appendChild(d);$('tlog').scrollTop=$('tlog').scrollHeight;return d}
-async function askTutor(text){
- text=String(text||'').trim().slice(0,500);if(!text||tBusy)return;
+let pendImg=null,rec=null,recStream=null,recChunks=[],recStart=0,recTimer=null,speakOn=false;
+try{speakOn=localStorage.getItem('seus-speak')==='1'}catch(e){}
+function addMsg(c,t,extra){
+ const d=document.createElement('div');d.className='msg '+c;
+ if(extra&&extra.img){const im=document.createElement('img');im.src=extra.img;im.alt='Your photo';d.appendChild(im)}
+ if(extra&&extra.audio){const au=document.createElement('audio');au.controls=true;au.src=extra.audio;d.appendChild(au)}
+ if(t){const sp=document.createElement('span');sp.textContent=t;d.appendChild(sp)}
+ if(c==='a'&&extra&&extra.say){const bt=document.createElement('button');bt.type='button';bt.className='say';bt.textContent='Listen';bt.dataset.say='1';d.appendChild(bt)}
+ $('tlog').appendChild(d);$('tlog').scrollTop=$('tlog').scrollHeight;return d;
+}
+function speak(text){
+ try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();
+  const fr=(String(text).match(/\b(le|la|les|est|vous|je|une|des|pour|avec|dans|c'est)\b/gi)||[]).length>3;
+  const u=new SpeechSynthesisUtterance(String(text).slice(0,1500));u.lang=fr?'fr-FR':'en-GB';u.rate=1;
+  const v=ss.getVoices().find(v=>v.lang&&v.lang.startsWith(fr?'fr':'en'));if(v)u.voice=v;ss.speak(u)}catch(e){}
+}
+function setSpk(){$('tspk').setAttribute('aria-pressed',String(speakOn));$('tspk').textContent=speakOn?'Voice replies: on':'Voice replies: off'}
+async function askTutor(text,media){
+ text=String(text||'').trim().slice(0,500);if((!text&&!media)||tBusy)return;
  tBusy=true;$('tsend').disabled=true;$('tin').value='';
- addMsg('u',text);TM.push({role:'user',text});
+ let label=text;
+ if(media&&media.kind==='img')label='[Photo] '+(text||'Please help me with this photo.');
+ if(media&&media.kind==='voice')label='[Voice note]';
+ addMsg('u',media&&media.kind==='voice'?'':label.replace(/^\[Photo\] /,''),media?{img:media.kind==='img'?media.url:null,audio:media.kind==='voice'?media.url:null}:null);
+ TM.push({role:'user',text:label});
  const w=addMsg('a','Thinking…');
  try{
-  const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({context:TC,messages:TM})});
+  const body={context:TC,messages:TM};if(media)body.media={mime:media.mime,data:media.data};
+  const r=await fetch('/api/tutor',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok||!d.text){w.className='msg e';w.textContent=d.error==='no_key'?'The AI tutor is not switched on yet. The host needs to add the Gemini key in Vercel.':d.error==='busy'?'The tutor is busy right now. Wait a few seconds and try again.':'The tutor could not answer. Check your internet and try again.';TM.pop()}
-  else{w.textContent=d.text.replace(/\*\*/g,'');TM.push({role:'model',text:d.text.replace(/\*\*/g,'')});tSave()}
+  if(!r.ok||!d.text){w.className='msg e';w.textContent=r.status===413?'That file is too big. Try a shorter voice note or another photo.':d.error==='no_key'?'The AI tutor is not switched on yet. The host needs to add the Gemini key in Vercel.':d.error==='busy'?'The tutor is busy right now. Wait a few seconds and try again.':'The tutor could not answer. Check your internet and try again.';TM.pop()}
+  else{const clean=d.text.replace(/\*\*/g,'');w.remove();addMsg('a',clean,{say:true});TM.push({role:'model',text:clean});tSave();if(speakOn||(media&&media.kind==='voice'))speak(clean)}
  }catch(e){w.className='msg e';w.textContent='The tutor could not answer. Check your internet and try again.';TM.pop()}
  tBusy=false;$('tsend').disabled=false;$('tlog').scrollTop=$('tlog').scrollHeight;
 }
-$('tform').addEventListener('submit',e=>{e.preventDefault();askTutor($('tin').value)});
+$('tform').addEventListener('submit',e=>{e.preventDefault();const m=pendImg;pendImg=null;showPend();askTutor($('tin').value,m)});
+function showPend(){const p=$('tpend');if(!pendImg){p.hidden=true;p.innerHTML='';return}p.hidden=false;p.innerHTML=`<img src="${pendImg.url}" alt="Photo to send"><span>Photo ready. Add a question if you like, then tap Send.</span><button type="button" id="tpx">Remove</button>`}
+function shrink(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const du=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);res({kind:'img',mime:'image/jpeg',data:du.split(',')[1],url:du})};im.onerror=()=>rej();im.src=url})}
+$('tfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{pendImg=await shrink(f);showPend();$('tin').focus()}catch(x){addMsg('e','Could not open that photo. Try another one.')}});
+function wav(buf){
+ const sr=16000,len=Math.ceil(buf.duration*sr),off=new OfflineAudioContext(1,len,sr),src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+ return off.startRendering().then(r=>{const d=r.getChannelData(0),n=d.length,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
+  const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true)}
+  const by=new Uint8Array(ab);let bin='';for(let i=0;i<by.length;i+=0x8000)bin+=String.fromCharCode.apply(null,by.subarray(i,i+0x8000));return btoa(bin)})
+}
+function stopTracks(){try{recStream&&recStream.getTracks().forEach(t=>t.stop())}catch(e){}recStream=null}
+async function toggleRec(){
+ if(rec){rec.stop();return}
+ if(tBusy)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){addMsg('e','Voice notes are not supported in this browser. Try Chrome or Safari.');return}
+ try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){addMsg('e','Microphone blocked. Allow the microphone for this site in your browser settings, then try again.');return}
+ recChunks=[];rec=new MediaRecorder(recStream);
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data)};
+ rec.onstop=async()=>{clearInterval(recTimer);stopTracks();$('tmic').classList.remove('rec');$('tin').placeholder='Type, or tap the mic to talk…';$('tin').disabled=false;
+  const secs=(Date.now()-recStart)/1000,blob=new Blob(recChunks,{type:rec.mimeType||'audio/webm'});rec=null;
+  if(secs<0.8){addMsg('e','That voice note was too short. Tap the mic, talk, then tap it again.');return}
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)(),buf=await ac.decodeAudioData(await blob.arrayBuffer());ac.close&&ac.close();
+   const data=await wav(buf);askTutor('',{kind:'voice',mime:'audio/wav',data,url:URL.createObjectURL(blob)})}
+  catch(e){addMsg('e','Could not read that voice note. Please try again.')}};
+ rec.start();recStart=Date.now();$('tmic').classList.add('rec');$('tin').disabled=true;
+ const tick=()=>{const s=Math.floor((Date.now()-recStart)/1000);$('tin').placeholder=`Recording… ${s}s (tap the mic to send)`;if(s>=60)rec&&rec.stop()};tick();recTimer=setInterval(tick,500);
+}
 function qctx(qi,picked){const q=Q[qi];return{topic:T[q[0]],question:q[1],options:q[2],correct:q[2][0],picked:picked>=0&&picked!=null?q[2][picked]:'',explanation:q[3]}}
 /* ---------- end-of-game feedback ---------- */
 function grade(p){return p>=85?['Excellent','#0b7a3b']:p>=65?['Good','#1f6fd1']:p>=45?['Fair','#c77700']:['Poor','#c1121f']}
@@ -895,7 +962,12 @@ document.addEventListener('click',e=>{
  if(b.dataset.x!==undefined){openX(+b.dataset.x);return}
  if(b.dataset.tq!==undefined){openTutor(qctx(+b.dataset.tq,+b.dataset.tp));return}
  if(b.dataset.ts!==undefined){askTutor(b.dataset.ts);return}
- if(b.id==='tmc'){$('tm').hidden=true;return}
+ if(b.id==='tmc'){$('tm').hidden=true;if(rec)try{rec.onstop=null;rec.stop()}catch(x){};rec=null;stopTracks();clearInterval(recTimer);$('tmic').classList.remove('rec');$('tin').disabled=false;try{speechSynthesis.cancel()}catch(x){}return}
+ if(b.id==='timg'){$('tfile').click();return}
+ if(b.id==='tmic'){toggleRec();return}
+ if(b.id==='tpx'){pendImg=null;showPend();return}
+ if(b.dataset.say){speak(b.parentNode.querySelector('span')?.textContent||'');return}
+ if(b.id==='tspk'){speakOn=!speakOn;try{localStorage.setItem('seus-speak',speakOn?'1':'0')}catch(x){}setSpk();if(!speakOn)try{speechSynthesis.cancel()}catch(x){}return}
  if(b.id==='tnew'){TM=[];try{localStorage.removeItem(tKey(TC))}catch(x){}openTutor(TC);return}
  if(b.id==='gtutor'){openTutor({topic:'general'});return}
  if(b.id==='ltutor'){openTutor({topic:T[LT]});return}

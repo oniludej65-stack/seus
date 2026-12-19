@@ -40,6 +40,13 @@ module.exports = async function handler(req, res) {
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") { res.status(400).json({ error: "no_question" }); return; }
   msgs[0] = { role: msgs[0].role, parts: [{ text: context + msgs[0].parts[0].text }] };
   if (msgs[0].role !== "user") msgs.shift();
+  const media = body.media;
+  if (media && typeof media.data === "string" && /^(image\/(jpeg|png|webp)|audio\/wav)$/.test(media.mime || "") && media.data.length < 3500000 && /^[A-Za-z0-9+/=]+$/.test(media.data)) {
+    const last = msgs[msgs.length - 1];
+    if (media.mime === "audio/wav") last.parts.unshift({ text: "The student sent this voice note. Listen carefully and answer what they said, in the same language they spoke (English or French)." });
+    else last.parts.unshift({ text: "The student sent this photo (for example notes, a diagram or a question). Read it carefully and help with it." });
+    last.parts.push({ inlineData: { mimeType: media.mime, data: media.data } });
+  }
 
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
