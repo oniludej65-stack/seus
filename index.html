@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEUS ISAD quiz battle</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta name="claude:search" content="A live multiplayer multiple-choice quiz on Information Systems Analysis and Design, databases and Python for a small study group. A host shares a game code, everyone joins on their own phone and answers four-option questions, with a timer, a live scoreboard and a short explanation after each answer. Bold red, black and white game-show look. Also known as a trivia battle, revision game or exam practice quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23ff4a1c%22/%3E%3Ctext x=%2250%22 y=%2270%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22bold%22%3ES%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f4eee9);--mut:light-dark(#5b5552,#b9aea7);--acc:#ff4a1c;--card:light-dark(#f4f1ef,#211915);--ok:light-dark(#0b7a3b,#3fd07f);--bad:light-dark(#c1121f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);padding:10px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--acc);color:#fff;padding:22px 16px 26px}
+header .in,main{max-width:900px;margin:0 auto}
+header h1{font-size:clamp(34px,7vw,52px)}
+header p{margin:6px 0 0;max-width:60ch}
+main{padding:20px 16px 48px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-width:2px;padding:8px 12px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+label{display:block;font-weight:600;margin:18px 0 8px}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:16px}
+.p{background:var(--card);border-radius:12px;padding:10px 12px;border:3px solid transparent}
+.p.on{border-color:var(--acc)}
+.p b{display:block;font-family:"Sofia Sans Condensed",sans-serif;font-size:30px;line-height:1}
+.p span{font-size:14px;color:var(--mut)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.time{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin:10px 0 18px}
+.time i{display:block;height:100%;background:var(--acc);width:100%}
+.q{font-size:clamp(22px,4.2vw,32px);font-family:"Sofia Sans Condensed",sans-serif;font-weight:700;line-height:1.15;margin:4px 0 18px}
+.turn{font-weight:600;color:var(--acc)}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;display:flex;gap:12px;align-items:flex-start;padding:14px;font-size:17px}
+.opt em{font-style:normal;font-weight:700;flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.opt.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.w{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.opt:disabled{cursor:default;opacity:1}
+.ex{margin-top:16px;background:var(--card);border-radius:12px;padding:14px 16px}
+.ex b{color:var(--ok)}.ex b.no{color:var(--bad)}
+.nav{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.win{font-size:clamp(36px,8vw,56px);color:var(--acc)}
+.rank{display:grid;gap:8px;margin:20px 0}
+.rank div{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px}
+.rank .w{flex:1;height:12px;border-radius:6px;background:var(--acc)}
+.rank strong{width:6.5em}
+.small{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+<header><div class="in">
+<h1>ISAD quiz battle</h1>
+<p>Everyone on their own phone, same question at the same time. Tap your answer before the timer runs out. Right answer = 1 point.</p>
+</div></header>
+<main>
+<section id="setup">
+<style>
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.mode{background:var(--card);border-radius:14px;padding:16px}
+.mode h2{font-size:28px}
+.mode p{margin:6px 0 12px;color:var(--mut)}
+.mode .row{margin-top:12px}
+#livenote{color:var(--bad);font-size:14px}
+</style>
+<div class="modes">
+<div class="mode">
+<h2>Live game</h2>
+<p>Each person opens this page on their own phone.</p>
+<input type="text" id="me" placeholder="Your name" aria-label="Your name" maxlength="20">
+<input type="text" id="code" placeholder="Game code (only to join)" aria-label="Game code" maxlength="6" autocapitalize="characters" style="margin-top:8px;text-transform:uppercase">
+<div class="row"><button class="go" id="host">Host the game</button><button id="join">Join as player</button></div>
+<p id="livenote" class="small"></p>
+</div>
+<div class="mode">
+<h2>One screen</h2>
+<p>Take turns on one device or a shared screen.</p>
+<div class="names">
+<input type="text" id="n0" value="Saka" aria-label="Player 1">
+<input type="text" id="n1" value="Eddy" aria-label="Player 2">
+<input type="text" id="n2" value="Josh" aria-label="Player 3">
+<input type="text" id="n3" value="Soliyat" aria-label="Player 4">
+</div>
+<div class="row"><button id="start">Start on one screen</button></div>
+</div>
+</div>
+<p class="small">Settings below are used by the host and by one-screen games.</p>
+<label>Topics</label>
+<div class="row" id="topics"></div>
+<label>Number of questions</label>
+<div class="row" id="count"></div>
+<label>Time per question</label>
+<div class="row" id="timer"></div>
+</section>
+
+<section id="lobby" hidden>
+<style>
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.who span{background:var(--card);border-radius:20px;padding:8px 14px;font-weight:600}
+.who .host{background:var(--acc);color:#fff}
+#lstat{font-size:clamp(24px,5vw,34px)}
+</style>
+<p class="small" id="codel">Game code</p><p class="big" id="codev" style="font-size:clamp(48px,12vw,80px);color:var(--acc);letter-spacing:4px;margin:0 0 6px"></p>
+<h2 id="lstat">Waiting…</h2>
+<p id="lsub" class="small"></p>
+<div class="who" id="who"></div>
+<div class="nav"><button id="leave">Back</button><button class="go" id="golive" hidden>Start the game</button></div>
+</section>
+
+<section id="play" hidden>
+<style>.opt.sel{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}</style>
+<div class="sb" id="sb"></div>
+<div class="bar"><span id="prog"></span><span id="topic"></span></div>
+<div class="time"><i id="tbar"></i></div>
+<p class="turn" id="turn"></p>
+<p class="q" id="q"></p>
+<div class="opts" id="opts"></div>
+<div class="ex" id="ex" hidden></div>
+<div class="nav"><button id="quit">End game</button><button class="go" id="reveal" hidden>Show answer</button><button class="go" id="next" hidden>Next question</button></div>
+</section>
+
+<section id="end" hidden>
+<p class="small">Final scores</p>
+<h2 class="win" id="win"></h2>
+<div class="rank" id="rank"></div>
+<p id="miss"></p>
+<div class="nav"><button id="again">Back to start</button><button class="go" id="replay">Play again</button></div>
+</section>
+</main>
+
+<script>
+{
+const T=["Foundations","SDLC & methods","Feasibility","Requirements","DFDs & logic","Data modelling","OO & UML","System design","Testing & changeover","Decision making","Project & security","Python & architecture"];
+// [topic, question, [correct, wrong, wrong, wrong], explanation]
+const Q=[
+[0,"Which part of a system checks the output and sends information back to adjust the process?",["Feedback","Boundary","Environment","Input"],"Feedback compares output to the goal and helps control the system."],
+[0,"Data that has been processed so it is meaningful and useful is called:",["Information","Raw data","A data store","Metadata"],"Data is raw facts. Information is data processed into a useful form."],
+[0,"A system that interacts with its environment (takes inputs and gives outputs to it) is:",["An open system","A closed system","An isolated system","A static system"],"Open systems exchange inputs and outputs with their environment, like a business."],
+[0,"Which of these is NOT one of the five components of an information system?",["Profit","People","Procedures","Data"],"The five components are people, hardware, software, data and procedures."],
+[0,"Which type of information system mainly supports top managers with strategic, summary information?",["EIS / ESS","TPS","OAS","Payroll file"],"Executive Information Systems give top managers summaries, dashboards and drill-down."],
+[0,"A TPS (Transaction Processing System) is mainly used by:",["Operational staff recording daily transactions","Top managers planning 5-year strategy","Experts giving medical advice","Only system analysts"],"TPS records day-to-day transactions like sales and payments at operational level."],
+[1,"Which model completes each phase fully before moving to the next, like steps going down?",["Waterfall","Spiral","Scrum","RAD"],"Waterfall is linear and sequential: each phase ends before the next starts."],
+[1,"Why is the Spiral model called risk-driven?",["Each loop includes a risk analysis step","It has no risks at all","It skips the testing phase","It is only used for very small projects"],"Every cycle of the spiral identifies and reduces risks before building more."],
+[1,"In Scrum, who owns and prioritises the product backlog?",["Product Owner","Scrum Master","Development team","Project sponsor"],"The Product Owner decides what goes in the backlog and in what order."],
+[1,"Which is one of the four values of the Agile Manifesto?",["Working software over comprehensive documentation","Comprehensive documentation over working software","Following a plan over responding to change","Processes and tools over individuals"],"Agile values working software, people, customer collaboration and responding to change."],
+[1,"A start-up's app requirements keep changing every month. Which approach fits best?",["Agile","Waterfall","V-model","SSADM"],"Agile handles changing requirements through short iterations and feedback."],
+[1,"A throwaway prototype is:",["Built to understand requirements, then discarded","Slowly improved until it becomes the final system","The final tested system","A legal contract with the user"],"Throwaway prototypes help learning; evolutionary prototypes grow into the real system."],
+[1,"The V-model is special because:",["Each development stage has a matching testing stage","It has no testing at all","It only uses prototypes","It is the same as Scrum"],"In the V-model, e.g. requirements match acceptance testing and design matches integration testing."],
+[2,"In TELOS feasibility, what does the L stand for?",["Legal","Logical","Labour","Long-term"],"TELOS = Technical, Economic, Legal, Operational, Schedule."],
+[2,"A system costs 10,000,000 FCFA and saves 2,500,000 FCFA per year. What is the payback period?",["4 years","2.5 years","25 years","0.25 years"],"Payback = cost ÷ yearly saving = 10,000,000 ÷ 2,500,000 = 4 years."],
+[2,"Which is an intangible benefit?",["Better staff morale","Lower printing costs","Fewer overtime payments","Lower electricity bill"],"Intangible benefits are real but hard to measure in money."],
+[2,"Scope creep means:",["Requirements keep growing beyond what was agreed","The project finishes early","The budget is cut in half","The team becomes smaller"],"Scope creep is uncontrolled growth in scope. Control it with change requests and sign-off."],
+[2,"In the PIECES framework, what does the C stand for?",["Control","Cost","Customer","Communication"],"PIECES = Performance, Information, Economics, Control, Efficiency, Service."],
+[2,"Operational feasibility asks:",["Will people actually use the system and does it fit how the organisation works?","Do we have the right hardware?","Is it allowed by law?","Can it be built before the deadline?"],"Technical = hardware/skills, Legal = law, Schedule = time, Operational = will it work in practice."],
+[3,"Which of these is a NON-functional requirement?",["Each page must load in under 2 seconds","The system records a sale","The system prints a receipt","A student can register for a course"],"Non-functional requirements describe qualities like speed, security and usability."],
+[3,"The Hawthorne effect in observation means:",["People behave differently because they know they are being watched","People forget answers in interviews","Questionnaires get no replies","Documents are often out of date"],"Being observed changes behaviour, so observation results can be misleading."],
+[3,"You must collect needs from 400 students. Which method is most practical?",["Questionnaire","One-on-one interview with each student","Observing each student for a day","A JAD session with all 400"],"Questionnaires reach many people quickly and cheaply."],
+[3,"In MoSCoW prioritisation, what does the W stand for?",["Won't have (this time)","Wish list","Want","Will have"],"MoSCoW = Must, Should, Could, Won't have this time."],
+[3,"Which is a CLOSED question?",["Do you use the portal every day? (Yes/No)","How do you feel about the portal?","Describe a typical day at work.","What problems do you face?"],"Closed questions have fixed, short answers. Open questions invite explanation."],
+[3,"A good requirement should be:",["Clear and testable","Long and detailed in technical words","Written only by programmers","Changed every week"],"Good requirements are clear, testable, complete, consistent and traceable."],
+[4,"Which symbol is NOT used in a Data Flow Diagram?",["Decision diamond","Process","Data store","External entity"],"DFDs use process, data flow, data store and external entity. Diamonds belong to flowcharts."],
+[4,"A 'black hole' in a DFD is:",["A process with inputs but no outputs","A process with outputs but no inputs","A data store with no name","An external entity inside the system"],"Black hole = data goes in, nothing comes out. Miracle = output with no input."],
+[4,"A context diagram shows:",["The whole system as one process with its external entities","Every data store in detail","The program code","The database tables"],"The context diagram is the top level: one process and the entities around it."],
+[4,"A decision table has 3 yes/no conditions. How many rules does it have?",["8","6","3","9"],"Rules = 2 to the power of the number of conditions = 2³ = 8."],
+[4,"DFD balancing means:",["Inputs and outputs of a parent process match its child diagram","Every process has the same number of flows","Data stores are drawn on both sides","All entities are placed in the middle"],"When you level a DFD, the child must keep the same inputs and outputs as the parent."],
+[4,"Which DFD rule is correct?",["Data cannot flow directly between two data stores","Data can flow directly between two external entities","A process needs no name","Data stores can talk directly to entities"],"Data must pass through a process when moving between stores or between entities."],
+[5,"How do you resolve a many-to-many (M:N) relationship in an ERD?",["Add an associative (junction) entity","Delete one of the entities","Make it one-to-one","Merge both entities"],"E.g. Student M:N Course becomes Student – Enrolment – Course."],
+[5,"Second Normal Form (2NF) removes:",["Partial dependencies","Transitive dependencies","Repeating groups","Primary keys"],"1NF removes repeating groups, 2NF partial dependencies, 3NF transitive dependencies."],
+[5,"Third Normal Form (3NF) removes:",["Transitive dependencies","Partial dependencies","All foreign keys","All relationships"],"In 3NF, non-key fields depend only on the key, not on other non-key fields."],
+[5,"A foreign key is:",["A field that links to the primary key of another table","A key that must be in a foreign language","A field that is always unique in its own table","A password for the database"],"Foreign keys create links between tables and support referential integrity."],
+[5,"Which is a derived attribute?",["Age (worked out from date of birth)","Date of birth","Student ID","First name"],"A derived attribute can be calculated from other stored data."],
+[5,"Which problem does normalization mainly reduce?",["Data redundancy and update anomalies","Screen design errors","Network speed problems","User training time"],"Normalization reduces repeated data and insert, update and delete anomalies."],
+[6,"Encapsulation means:",["Hiding an object's data and allowing access only through its methods","One class getting features from another","One method behaving differently in different classes","Drawing many diagrams"],"Encapsulation protects data inside the object. Inheritance and polymorphism are other pillars."],
+[6,"Which is the best example of COMPOSITION?",["House and its rooms","Library and its books","Team and its players","Class and its students"],"In composition the part cannot exist without the whole. Rooms die with the house."],
+[6,"In a use case diagram, «extend» means:",["Optional behaviour added only in some situations","Behaviour that always happens","An actor outside the system","The system boundary"],"«include» always happens. «extend» adds optional behaviour under a condition."],
+[6,"Which UML diagram shows messages between objects in time order?",["Sequence diagram","Class diagram","Use case diagram","Deployment diagram"],"Sequence diagrams show lifelines and messages from top to bottom in time."],
+[6,"In a class diagram, the visibility symbol '-' means:",["Private","Public","Protected","Static"],"+ public, - private, # protected."],
+[7,"A range check on an exam score would check that:",["The score is between 0 and 100","The score field is not empty","The score is a number","The score matches another table"],"Range = within limits. Presence = not empty. Type = right data type."],
+[7,"Good modular design aims for:",["High cohesion and low coupling","Low cohesion and high coupling","High cohesion and high coupling","No modules at all"],"Each module should do one job well and depend little on others."],
+[7,"Typing a password twice to confirm it is an example of:",["Verification","Validation","Normalization","Decomposition"],"Verification checks data was entered correctly. Validation checks it is sensible and allowed."],
+[7,"A three-tier architecture separates:",["Presentation, application logic and data","Input, output and feedback","Users, managers and analysts","Hardware, software and people"],"Tier 1 = user interface, tier 2 = business logic, tier 3 = database."],
+[7,"Which task is best suited to batch processing?",["Monthly payroll","ATM cash withdrawal","Online seat booking","Mobile money transfer"],"Batch processing groups records and processes them together at set times."],
+[7,"Buying ready-made software (a package) is usually:",["Faster and cheaper, but less tailored to your needs","Slower and fully tailored","Always free","Impossible to update"],"Off-the-shelf saves time and money but may not fit every business rule."],
+[8,"In a PARALLEL changeover:",["The old and new systems run together for a while","The old system stops and the new one starts the same day","Only one branch uses the new system first","The system is introduced part by part"],"Parallel is safest but costly. Direct = switch at once. Pilot = one site first. Phased = part by part."],
+[8,"For a hospital patient system where mistakes are dangerous, the safest changeover is:",["Parallel","Direct","No testing","Big-bang on a weekend"],"Parallel keeps the old system as a backup while the new one is checked."],
+[8,"A field accepts scores from 0 to 100. Which is BOUNDARY test data?",["0 and 100","50","-20","The word 'fifty'"],"Boundary data tests the edges. 50 is normal, -20 and 'fifty' are erroneous."],
+[8,"Changing a system to work with a new law or a new operating system is:",["Adaptive maintenance","Corrective maintenance","Perfective maintenance","Preventive maintenance"],"Corrective fixes bugs, adaptive fits new environments, perfective improves, preventive avoids future problems."],
+[8,"White-box testing means the tester:",["Can see and tests the internal code","Only tests inputs and outputs without seeing the code","Is the end user","Tests only the colours of the screen"],"Black-box looks only at inputs and outputs. White-box looks inside the code."],
+[8,"User Acceptance Testing (UAT) is done by:",["The users, to confirm the system meets their needs","Programmers on single functions","Hackers trying to break in","The hardware vendor"],"UAT is the final check before the users accept the system."],
+[9,"Herbert Simon's decision-making phases are:",["Intelligence, design, choice","Plan, do, check","Input, process, output","Analysis, coding, testing"],"Intelligence = find the problem, design = create options, choice = pick one (then review)."],
+[9,"The maximin criterion is:",["Pessimistic: choose the option whose worst result is best","Optimistic: choose the highest possible payoff","Choose the option with equal chances","Choose at random"],"Maximin looks at each option's worst case and picks the best of those."],
+[9,"Option A gives 100 (probability 0.6) or -50 (probability 0.4). What is its EMV?",["40","50","60","25"],"EMV = 0.6 × 100 + 0.4 × (-50) = 60 - 20 = 40."],
+[9,"Which is a STRUCTURED decision?",["Reorder stock when it falls below 20 units","Choosing to enter a new country","Deciding the company's 10-year vision","Picking a new brand name"],"Structured decisions are routine with clear rules. Strategic ones are unstructured."],
+[9,"The 'model base' in a DSS holds:",["Mathematical and analytical models used to analyse data","The user's passwords","Only raw transaction records","The computer hardware"],"A DSS has a database, a model base and a user interface."],
+[9,"What-if analysis lets a manager:",["Change inputs to see how results change","Delete old data","Hire new staff","Print reports faster"],"E.g. 'What if prices rise 10%?' The model shows the new result."],
+[10,"The critical path in a project is:",["The longest path through the network, with zero slack","The shortest path through the network","The tasks done by the manager","The tasks with the most money"],"Any delay on the critical path delays the whole project."],
+[10,"Tasks: A(3), B(4, after A), C(2, after A), D(5, after B and C), E(2, after D). Total project time?",["14 days","16 days","12 days","9 days"],"Critical path is A–B–D–E = 3 + 4 + 5 + 2 = 14 days. C has 2 days of slack."],
+[10,"The CIA triad in security stands for:",["Confidentiality, Integrity, Availability","Control, Information, Access","Cost, Integrity, Audit","Confidentiality, Internet, Antivirus"],"Keep data secret, correct, and available when needed."],
+[10,"The triple constraint in project management is:",["Scope, time and cost","People, hardware and software","Plan, do and check","Input, process and output"],"Changing one affects the others, and all affect quality."],
+[10,"Quality Assurance (QA) differs from Quality Control (QC) because QA:",["Prevents defects by improving the process","Finds defects by testing the finished product","Is only done after delivery","Is the same as maintenance"],"QA is about process (prevention). QC is about product (detection)."],
+[10,"A Gantt chart mainly shows:",["Tasks as bars against time","Data flows between processes","Classes and their links","Database tables"],"Gantt charts show when each task starts and ends."],
+[5,"What is the difference between a database and a DBMS?",["A database is the organised data; a DBMS is the software that creates, manages and controls access to it","A database is the software; a DBMS is the data it stores","They are exactly the same thing","A DBMS is the hard disk where the database is saved"],"E.g. the data is the database; MySQL, PostgreSQL or Access is the DBMS."],
+[5,"What is an entity in data modelling?",["A thing (person, place, object or event) we store data about, e.g. Student","A single fact such as Age","A line that links two tables","A program that saves files"],"Entities become tables. Student, Course and Lecturer are entities."],
+[5,"What is the difference between an entity and an entity occurrence?",["The entity is the type (Student); an occurrence is one specific student, e.g. ID 2301","The entity is one row; an occurrence is the whole table","An occurrence is an attribute of the entity","There is no difference"],"Entity = the category. Occurrence (instance) = one real example of it, one row in the table."],
+[5,"Which list contains ATTRIBUTES of the entity Student?",["StudentID, Name, DateOfBirth","Student, Lecturer, Course","Enrols, Teaches, Belongs to","Table, Row, Column"],"Attributes describe an entity. Student, Lecturer and Course are entities; Enrols is a relationship."],
+[5,"What is the main purpose of an Entity-Relationship Diagram (ERD)?",["To show entities, their attributes and the relationships between them as a plan for the database","To show how data moves between processes","To show the order of messages over time","To show the program's source code"],"The ERD is the blueprint for designing database tables. Data movement is a DFD's job."],
+[5,"What is the difference between cardinality and modality?",["Cardinality is the MAXIMUM number of related instances; modality is the MINIMUM (optional 0 or required 1)","Cardinality is the minimum; modality is the maximum","Both mean the number of tables","Modality is the name of the relationship"],"E.g. a lecturer teaches many courses (cardinality = many), but may teach none yet (modality = 0, optional)."],
+[5,"What is a database schema?",["The overall structure of the database: tables, fields, data types, keys and relationships","The data stored in the database at this moment","A backup copy of the database","The login screen of the DBMS"],"The schema is the design. The data inside at a given moment is called the instance."],
+[11,"In Python, what does class Dog(Animal): mean?",["Dog inherits the attributes and methods of Animal","Animal inherits from Dog","Dog is one object made from Animal","Dog and Animal are unrelated classes"],"Dog is the child (subclass) and Animal the parent. Dog can use Animal's methods and override them."],
+[11,"A child class defines a method with the same name as its parent's method. This is called:",["Method overriding","Method deleting","Encapsulation","A syntax error"],"The child's version replaces the parent's. super() can still call the parent's version."],
+[11,"In Python, what do ABC and @abstractmethod do?",["ABC makes a class abstract; @abstractmethod marks methods every subclass must implement","ABC speeds up the code; @abstractmethod deletes a method","They make a class private","They turn a class into a set"],"Both come from the abc module. An abstract class is a template, not used directly."],
+[11,"What happens if you create an object from a class that still has an unimplemented @abstractmethod?",["Python raises a TypeError","The object is created normally","The method runs and returns None","Python converts it to a normal class"],"You cannot instantiate an abstract class. A subclass must implement all abstract methods first."],
+[11,"What are the parts of MVC and MVT?",["MVC: Model, View, Controller. MVT: Model, View, Template","MVC: Model, Version, Code. MVT: Model, Variable, Test","MVC: Main, View, Class. MVT: Main, View, Type","Both are Model, View, Table"],"MVT is used by Django. The framework itself does most of the controller work."],
+[11,"In Django's MVT, which part holds the HTML that the user sees?",["Template","Model","View","Controller"],"Model = data, View = logic that handles the request, Template = presentation (HTML)."],
+[11,"In MVC, the Controller:",["Receives user input and tells the Model and View what to do","Stores the data in tables","Only contains HTML and CSS","Is the database server"],"Model = data and rules, View = what the user sees, Controller = handles input between them."],
+[11,"What is a set in Python?",["An unordered collection of unique items, e.g. {1, 2, 3}","An ordered list that allows duplicates","A key-value pair collection","A fixed text value"],"Sets remove duplicates automatically: set([1, 1, 2]) gives {1, 2}."],
+[11,"A = {1, 2, 3, 4} and B = {2, 3}. Which statement is true?",["A is a superset of B, so A.issuperset(B) returns True","B is a superset of A","A.issuperset(B) returns False","A and B are equal"],"A contains every item of B, so A is a superset and B is a subset (B.issubset(A) is True)."]
+];
+
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={sel:T.map((_,i)=>i),count:10,time:30,players:[],scores:[],deck:[],i:0,turn:0,picked:null,opts:[],view:'setup',missed:[]};
+let M='setup',room=null,rm=null,code='',me='',myA=null,seen='',tStart=0,H=null,locked=false,timer=null,left=0;
+try{me=localStorage.getItem('seus-name')||''}catch(e){}
+$('me').value=me;
+
+/* ---------- shared helpers ---------- */
+function chips(){
+ $('topics').innerHTML=['All',...T].map((t,i)=>`<button class="chip" data-t="${i-1}" aria-pressed="${i?S.sel.includes(i-1):S.sel.length===T.length}">${esc(t)}</button>`).join('');
+ $('count').innerHTML=[10,20,30,'All'].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${S.count==c}">${c}</button>`).join('');
+ $('timer').innerHTML=[[20,'20 s'],[30,'30 s'],[60,'60 s'],[0,'No timer']].map(([v,l])=>`<button class="chip" data-s="${v}" aria-pressed="${S.time==v}">${l}</button>`).join('');
+}
+function show(v){for(const s of['setup','lobby','play','end'])$(s).hidden=s!==v;if(M==='local'||M==='setup'){S.view=v;save()}}
+function save(){if(M==='local'||M==='setup')window.claude?.hot?.snapshot(()=>S)}
+function deck(){let p=shuffle(Q.map((q,i)=>i).filter(i=>S.sel.includes(Q[i][0])));return S.count==='All'?p:p.slice(0,S.count)}
+function board(names,sc,on){$('sb').innerHTML=names.map(n=>`<div class="p ${n===on?'on':''}"><span>${esc(n)}</span><b>${sc[n]||0}</b></div>`).join('')}
+function showEnd(sc,missed){
+ const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]);
+ const top=r.length?r[0][1]:0,w=r.filter(x=>x[1]===top).map(x=>x[0]);
+ $('win').textContent=!r.length?'Game over':r.length===1?`${top} correct`:(w.length>1?`Draw: ${w.join(' & ')}`:`${w[0]} wins!`);
+ const mx=Math.max(1,top);
+ $('rank').innerHTML=r.map(([p,s])=>`<div><strong>${esc(p)}</strong><span class="w" style="flex:none;width:${s/mx*60}%"></span><b>${s}</b></div>`).join('');
+ const m=missed?[...new Set(missed.map(i=>T[Q[i][0]]))]:[];
+ $('miss').textContent=missed?(m.length?`Topics to revise together: ${m.join(', ')}.`:'No misses. Try more questions or a harder topic.'):'';
+ $('replay').hidden=M==='player';
+ show('end');
+}
+function drawQ(qi,order,picked,revealed,can){
+ const q=Q[qi];
+ $('q').textContent=q[1];
+ $('opts').innerHTML=order.map((o,k)=>{
+  let c='';if(revealed){if(o===0)c='r';else if(o===picked)c='w'}else if(o===picked)c='sel';
+  return `<button class="opt ${c}" data-o="${o}" ${can?'':'disabled'}><em>${'ABCD'[k]}</em><span>${esc(q[2][o])}</span></button>`}).join('');
+ const ex=$('ex');
+ if(!revealed){ex.hidden=true;return}
+ ex.hidden=false;const ok=picked===0;
+ ex.innerHTML=`<b class="${ok?'':'no'}">${ok?'Correct! +1 point':picked==null||picked<0?'No answer.':'Not quite.'}</b> ${esc(q[3])}`;
+}
+
+/* ---------- one-screen mode ---------- */
+function startLocal(){
+ M='local';
+ S.players=[0,1,2,3].map(i=>$('n'+i).value.trim()).filter(Boolean);
+ if(!S.players.length)S.players=['Player 1'];
+ S.scores=S.players.map(()=>0);S.missed=[];S.deck=deck();S.i=0;S.turn=0;loadLocal();show('play');
+}
+function loadLocal(){S.picked=null;S.opts=shuffle([0,1,2,3]);renderLocal();localTimer()}
+function renderLocal(){
+ const q=Q[S.deck[S.i]],sc={};S.players.forEach((p,i)=>sc[p]=S.scores[i]);
+ board(S.players,sc,S.players[S.turn]);
+ $('prog').textContent=`Question ${S.i+1} of ${S.deck.length}`;$('topic').textContent=T[q[0]];
+ $('turn').textContent=S.players.length>1?`${S.players[S.turn]}'s turn`:'';
+ drawQ(S.deck[S.i],S.opts,S.picked,S.picked!==null,S.picked===null);
+ $('reveal').hidden=true;$('quit').hidden=false;
+ $('next').hidden=S.picked===null;$('next').textContent=S.i+1<S.deck.length?'Next question':'See results';
+}
+function localTimer(){
+ clearInterval(timer);const b=$('tbar');
+ if(!S.time){b.parentNode.hidden=true;return}
+ b.parentNode.hidden=false;left=S.time;b.style.width='100%';
+ timer=setInterval(()=>{left-=0.25;b.style.width=Math.max(0,left/S.time*100)+'%';if(left<=0)answerLocal(-1)},250);
+}
+function answerLocal(o){
+ if(S.picked!==null)return;clearInterval(timer);S.picked=o;
+ if(o===0)S.scores[S.turn]++;else S.missed.push(S.deck[S.i]);
+ renderLocal();save();
+}
+function nextLocal(){
+ if(S.i+1>=S.deck.length)return endLocal();
+ S.i++;S.turn=(S.turn+1)%S.players.length;loadLocal();save();
+}
+function endLocal(){clearInterval(timer);const sc={};S.players.forEach((p,i)=>sc[p]=S.scores[i]);showEnd(sc,S.missed)}
+
+/* ---------- live mode ---------- */
+const peers=()=>rm?rm.peers():[];
+const players=()=>peers().filter(p=>p.presence&&typeof p.presence.name==='string'&&(p.presence.role==='host'||p.presence.role==='p'));
+const pname=p=>String(p.presence.name).slice(0,20)||'Someone';
+function hostPeer(){let h=null;for(const p of peers())if(p.presence?.role==='host'&&!p.sameTab&&(!h||p.updatedAt>h.updatedAt))h=p;return h}
+function needName(){
+ me=$('me').value.trim().slice(0,20);
+ if(!me){$('livenote').textContent='Type your name first.';$('me').focus();return false}
+ try{localStorage.setItem('seus-name',me)}catch(e){}
+ if(!room){$('livenote').textContent='Live mode could not load. Check your internet and reload the page.';return false}
+ $('livenote').textContent='';return true;
+}
+function pushHost(){
+ rm.presence({name:me,role:'host',g:H.g,ph:H.ph,i:H.i,n:H.deck.length,qi:H.qi,o:H.o,d:H.d,sc:H.sc,a:myA}).catch(()=>{});
+}
+function makeRoom(c,asHost){return new Promise((res,rej)=>{
+ const pid='seus-isad-quiz-'+c.toLowerCase(),peer=asHost?new Peer(pid):new Peer(),myId=Math.random().toString(36).slice(2);
+ let list={[myId]:{presence:{},updatedAt:Date.now()}},hostConn=null,done=false;
+ const fns=[],conns=[],fire=()=>fns.forEach(f=>{try{f({})}catch(e){}});
+ const ok=v=>{if(!done){done=true;clearTimeout(to);res(v)}},bad=e=>{if(!done){done=true;clearTimeout(to);try{peer.destroy()}catch(x){}rej(e)}};
+ const to=setTimeout(()=>bad('timeout'),15000);
+ const snap=()=>Object.entries(list).map(([id,v])=>({peer:id,sameTab:id===myId,isMe:id===myId,presence:v.presence||{},updatedAt:v.updatedAt||0}));
+ const cast=()=>{const d={t:'all',list};conns.forEach(k=>{try{if(k.open)k.send(d)}catch(e){}})};
+ const api={peers:snap,onPeers(f){fns.push(f);return()=>{}},
+  presence(patch){const me=list[myId],p={...me.presence};for(const k in patch){if(patch[k]===null)delete p[k];else p[k]=patch[k]}me.presence=p;me.updatedAt=Date.now();
+   if(asHost)cast();else if(hostConn&&hostConn.open)hostConn.send({t:'me',id:myId,p});fire();return Promise.resolve()},
+  leave(){try{peer.destroy()}catch(e){}return Promise.resolve()}};
+ peer.on('error',e=>{bad(e&&e.type);if(done&&e&&e.type==='network')$('livenote').textContent='Connection problem. Check your internet.'});
+ if(asHost){
+  peer.on('open',()=>ok(api));
+  peer.on('connection',k=>{conns.push(k);
+   k.on('data',d=>{if(d&&d.t==='me'&&typeof d.id==='string'&&d.id.length<40&&d.p&&typeof d.p==='object'){k._id=d.id;list[d.id]={presence:d.p,updatedAt:Date.now()};cast();fire()}});
+   k.on('close',()=>{if(k._id)delete list[k._id];const i=conns.indexOf(k);if(i>=0)conns.splice(i,1);cast();fire()})});
+ }else{
+  peer.on('open',()=>{hostConn=peer.connect(pid,{reliable:true});
+   hostConn.on('open',()=>{hostConn.send({t:'me',id:myId,p:list[myId].presence});ok(api)});
+   hostConn.on('data',d=>{if(d&&d.t==='all'&&d.list&&typeof d.list==='object'){const mine=list[myId];list={...d.list,[myId]:mine};fire()}});
+   hostConn.on('close',()=>{list={[myId]:list[myId]};fire()})});
+ }
+})}
+async function enter(c,asHost){
+ try{if(rm){await rm.leave().catch(()=>{});rm=null}
+  $('livenote').textContent='Connecting…';
+  rm=await makeRoom(c,asHost);$('livenote').textContent='';
+  rm.onPeers(()=>onRoom(),()=>{$('livenote').textContent='Live connection was lost. Reload the page.'});
+  code=c;$('codev').textContent=c;return true}
+ catch(e){$('livenote').textContent=e==='peer-unavailable'?'No game found with that code. Check the code, and make sure the host still has the page open.':e==='unavailable-id'?'That code is busy. Tap Host again.':'Could not connect. Check your internet and try again.';return false}
+}
+async function hostLive(){
+ if(!needName())return;
+ const c=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+ if(!await enter(c,true))return;
+ M='host';H={g:Math.random().toString(36).slice(2,8),ph:'lobby',deck:[],i:0,qi:0,o:[],d:S.time,sc:{}};myA=null;
+ pushHost();renderLobby();
+}
+async function joinLive(){
+ const c=$('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(!c){$('livenote').textContent='Type the game code from your host.';$('code').focus();return}
+ if(!needName())return;
+ if(!await enter(c,false))return;
+ M='player';myA=null;seen='';
+ rm.presence({name:me,role:'p',g:null,i:-1,a:null}).catch(()=>{});
+ onRoom();
+}
+function renderLobby(){
+ show('lobby');
+ const ps=players(),h=M==='host'?null:hostPeer();
+ $('who').innerHTML=ps.map(p=>`<span class="${p.presence.role==='host'?'host':''}">${esc(pname(p))}${p.sameTab?' (you)':''}${p.presence.role==='host'?' · host':''}</span>`).join('');
+ if(M==='host'){
+  $('lstat').textContent=`${ps.length} ${ps.length===1?'player':'players'} here`;
+  $('lsub').textContent=`Send this code to your team. They open this page, type their name and the code ${code}, then tap "Join as player". Start when everyone is here.`;
+  $('golive').hidden=false;
+ }else{
+  $('golive').hidden=true;
+  $('lstat').textContent=h?`${pname(h)} is setting up the game…`:'Waiting for the host…';
+  $('lsub').textContent=h?'The first question will appear here automatically.':'Nobody is hosting yet. One person should tap "Host the game".';
+ }
+}
+function startLive(){
+ H.g=Math.random().toString(36).slice(2,8);H.deck=deck();H.i=0;H.d=S.time;H.sc={};
+ for(const p of players())H.sc[pname(p)]=0;
+ newQ();
+}
+function newQ(){
+ H.qi=H.deck[H.i];H.o=shuffle([0,1,2,3]);H.ph='q';myA=null;locked=false;tStart=Date.now();seen=H.g+':'+H.i;
+ pushHost();renderLive();
+}
+function hostState(){return{g:H.g,ph:H.ph,i:H.i,n:H.deck.length,qi:H.qi,o:H.o,d:H.d,sc:H.sc}}
+function answeredCount(st){
+ let n=0,t=0;
+ for(const p of players()){if(p.sameTab)continue;t++;const r=p.presence;if(r.g===st.g&&r.i===st.i&&r.a!==null&&r.a!==undefined)n++}
+ t++;if(myA!==null)n++;
+ return[n,t];
+}
+function reveal(){
+ if(M!=='host'||H.ph!=='q')return;
+ const sc={...H.sc};
+ for(const p of players()){if(p.sameTab)continue;const r=p.presence,n=pname(p);if(!(n in sc))sc[n]=0;if(r.g===H.g&&r.i===H.i&&r.a===0)sc[n]++}
+ if(!(me in sc))sc[me]=0;if(myA===0)sc[me]++;
+ H.sc=sc;H.ph='reveal';pushHost();renderLive();
+}
+function nextLive(){
+ if(H.i+1>=H.deck.length){H.ph='end';pushHost();showEnd(H.sc);return}
+ H.i++;newQ();
+}
+function endLive(){H.ph='end';pushHost();showEnd(H.sc)}
+function renderLive(){
+ const st=M==='host'?hostState():hostPeer()?.presence;
+ if(!st)return;
+ show('play');
+ const names=[...new Set([...Object.keys(st.sc||{}),...players().map(pname)])];
+ board(names,st.sc||{},null);
+ const q=Q[st.qi];
+ $('prog').textContent=`Question ${st.i+1} of ${st.n}`;$('topic').textContent=T[q[0]];
+ const [a,t]=answeredCount(st);
+ $('turn').textContent=st.ph==='q'?(myA===null?(locked?'Time up!':'Tap your answer'):'Answer locked in')+` · ${a} of ${t} answered`:'Answer revealed';
+ drawQ(st.qi,st.o,myA,st.ph==='reveal',st.ph==='q'&&myA===null&&!locked);
+ const hb=$('tbar').parentNode;hb.hidden=!st.d;
+ const isH=M==='host';
+ $('reveal').hidden=!(isH&&st.ph==='q');
+ $('next').hidden=!(isH&&st.ph==='reveal');$('next').textContent=st.i+1<st.n?'Next question':'See results';
+ $('quit').hidden=!isH;
+}
+function answerLive(o){
+ if(myA!==null||locked)return;
+ const st=M==='host'?hostState():hostPeer()?.presence;if(!st||st.ph!=='q')return;
+ myA=o;
+ if(M==='host')pushHost();else rm.presence({g:st.g,i:st.i,a:o}).catch(()=>{});
+ renderLive();
+}
+function onRoom(){
+ if(M==='host'){
+  if(H.ph==='lobby')renderLobby();
+  else if(H.ph==='q'){renderLive();const[a,t]=answeredCount(hostState());if(t>0&&a>=t)reveal()}
+  else if(H.ph==='reveal')renderLive();
+  return;
+ }
+ if(M!=='player')return;
+ const h=hostPeer();
+ if(!h||!h.presence.ph||h.presence.ph==='lobby')return renderLobby();
+ const st=h.presence;
+ if(st.ph==='end')return showEnd(st.sc||{});
+ const key=st.g+':'+st.i;
+ if(key!==seen){seen=key;myA=null;locked=false;tStart=Date.now();rm.presence({g:st.g,i:st.i,a:null}).catch(()=>{})}
+ renderLive();
+}
+setInterval(()=>{
+ if(M!=='host'&&M!=='player')return;
+ const st=M==='host'?(H&&H.ph==='q'?hostState():null):hostPeer()?.presence;
+ const b=$('tbar');
+ if(!st||st.ph!=='q'||!st.d){if(st&&st.ph==='reveal')b.style.width='0%';return}
+ const l=st.d-(Date.now()-tStart)/1000;b.style.width=Math.max(0,l/st.d*100)+'%';
+ if(l<=0&&!locked){locked=true;if(M==='host')reveal();else renderLive()}
+},250);
+
+if(window.Peer)room=true;else $('livenote').textContent='Live mode could not load. Check your internet and reload, or use One screen.';
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t!==undefined){const t=+b.dataset.t;
+  if(t<0)S.sel=S.sel.length===T.length?[]:T.map((_,i)=>i);
+  else S.sel=S.sel.includes(t)?S.sel.filter(x=>x!==t):[...S.sel,t];
+  if(!S.sel.length)S.sel=[t<0?0:t];chips();save();return}
+ if(b.dataset.c){S.count=b.dataset.c==='All'?'All':+b.dataset.c;chips();save();return}
+ if(b.dataset.s!==undefined){S.time=+b.dataset.s;chips();save();return}
+ if(b.dataset.o!==undefined){M==='local'?answerLocal(+b.dataset.o):answerLive(+b.dataset.o);return}
+ const live=M==='host'||M==='player';
+ switch(b.id){
+  case'start':startLocal();break;
+  case'host':hostLive();break;
+  case'join':joinLive();break;
+  case'golive':startLive();break;
+  case'reveal':reveal();break;
+  case'next':live?nextLive():nextLocal();break;
+  case'quit':live?endLive():endLocal();break;
+  case'replay':if(M==='host'){H.ph='lobby';myA=null;pushHost();renderLobby()}else startLocal();break;
+  case'again':case'leave':
+   clearInterval(timer);
+   if(rm){rm.leave().catch(()=>{});rm=null}
+   M='setup';H=null;show('setup');break;
+ }
+});
+document.addEventListener('keydown',e=>{
+ if($('play').hidden)return;const k='abcd'.indexOf(e.key.toLowerCase());if(k<0)return;
+ if(M==='local'&&S.picked===null)answerLocal(S.opts[k]);
+ else if(M==='host'||M==='player'){const st=M==='host'?hostState():hostPeer()?.presence;if(st)answerLive(st.o[k])}
+});
+function boot(d){
+ if(d&&d.view)Object.assign(S,d);
+ S.sel=S.sel.filter(x=>x<T.length);if(!S.sel.length)S.sel=T.map((_,i)=>i);
+ chips();
+ if(S.players.length)S.players.forEach((p,i)=>{if($('n'+i))$('n'+i).value=p});
+ if(S.view==='play'&&S.deck.length){M='local';show('play');renderLocal();if(S.picked===null)localTimer()}
+ else{M='setup';show('setup')}
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
