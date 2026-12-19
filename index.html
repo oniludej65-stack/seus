@@ -21,6 +21,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+(function(){try{var c=localStorage.getItem('seus-color'),m=localStorage.getItem('seus-mode'),r=document.documentElement;if(c&&c!=='teal')r.setAttribute('data-color',c);if(m==='light'||m==='dark')r.setAttribute('data-theme',m)}catch(e){}})();
+</script>
+<style id="themes">
+:root[data-color=blue]{--acc:light-dark(#1D5FBF,#3274D6);--bg:light-dark(#F5F8FC,#0F1621);--hdr:light-dark(#EAF1FB,#142033);--card:light-dark(#FFFFFF,#17202D);--line:light-dark(#E1E7EF,#263244);--line2:light-dark(#C7D2E0,#34425A)}
+:root[data-color=purple]{--acc:light-dark(#5B3FBF,#7B63D9);--bg:light-dark(#F7F6FC,#131220);--hdr:light-dark(#EEEBFA,#1E1A36);--card:light-dark(#FFFFFF,#1B1930);--line:light-dark(#E4E1F2,#2D2A48);--line2:light-dark(#CCC7E6,#3E3960)}
+:root[data-color=burgundy]{--acc:light-dark(#8A1C2E,#B0414F);--bg:light-dark(#F8F5F3,#171214);--hdr:light-dark(#F3E8E8,#2A1A1F);--card:light-dark(#FFFFFF,#221A1D);--line:light-dark(#EADFDD,#3A2A2F);--line2:light-dark(#D3C2BF,#4D3A40)}
+:root[data-color=orange]{--acc:light-dark(#B9520E,#D0661F);--bg:light-dark(#FBF8F4,#17130F);--hdr:light-dark(#FBEEDF,#2B1F14);--card:light-dark(#FFFFFF,#211A14);--line:light-dark(#EFE4D7,#3A2D20);--line2:light-dark(#DCCAB5,#4C3B2A)}
+:root[data-color=green]{--acc:light-dark(#2E7A31,#3A9440);--bg:light-dark(#F6F9F5,#101611);--hdr:light-dark(#E8F2E6,#16261A);--card:light-dark(#FFFFFF,#162019);--line:light-dark(#DDE8DA,#24382A);--line2:light-dark(#C2D6BE,#30503A)}
+:root[data-color=graphite]{--acc:light-dark(#2B3440,#5B6B7E);--bg:light-dark(#F6F7F8,#111315);--hdr:light-dark(#ECEEF1,#1C2024);--card:light-dark(#FFFFFF,#191C1F);--line:light-dark(#E2E5E9,#2A2F35);--line2:light-dark(#C9CED5,#3A4048)}
+</style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -115,6 +126,7 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <p class="full">Information Systems Analysis and Design</p>
 <p class="tag">Revise together, then battle on your own phone.</p>
 </div>
+<button type="button" id="thbt" class="thbt" aria-label="Change colours" title="Change colours"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg><span>Colours</span></button>
 </div></header>
 <main>
 <section id="setup">
@@ -206,6 +218,31 @@ input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:2px solid 
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="xmt" style="font-size:26px"></h2><button id="xmc">Close</button></div>
 <div id="xmb"></div></div></div>
 
+<div id="appr" hidden>
+<style>
+.thbt{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line2)!important;color:var(--ink);font-size:14px;font-weight:600}
+@media(max-width:480px){.thbt span{display:none}.thbt{padding:8px 10px}}
+#appr{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:flex-end;padding:72px 14px 14px}
+#appr[hidden]{display:none}
+.apb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:min(360px,100%);padding:18px;animation:tIn .25s ease-out}
+.apb h2{font-size:19px;margin:0 0 4px}
+.apb h3{font-size:14px;margin:16px 0 8px;color:var(--mut);font-weight:600}
+.swg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;border:1.5px solid var(--line)!important;background:transparent;font-size:12.5px;min-height:auto}
+.sw i{width:30px;height:30px;border-radius:50%;display:block;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.sw[aria-pressed=true]{border-color:var(--acc)!important;background:var(--hdr)}
+.mseg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:3px}
+.mseg button{border:0!important;min-height:38px;border-radius:11px;font-size:14px;background:transparent;color:var(--mut)}
+.mseg button[aria-pressed=true]{background:var(--acc);color:#fff}
+</style>
+<div class="apb" role="dialog" aria-label="Appearance">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>Appearance</h2><button type="button" class="icb" id="apx" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p class="small" style="margin:0">Saved on this device only. Everyone can pick their own.</p>
+<h3>Colour</h3>
+<div class="swg"><button type="button" class="sw" data-color="teal" aria-label="Teal" aria-pressed="false"><i style="background:#0F766E"></i><span>Teal</span></button><button type="button" class="sw" data-color="blue" aria-label="Blue" aria-pressed="false"><i style="background:#1D5FBF"></i><span>Blue</span></button><button type="button" class="sw" data-color="purple" aria-label="Purple" aria-pressed="false"><i style="background:#5B3FBF"></i><span>Purple</span></button><button type="button" class="sw" data-color="burgundy" aria-label="Burgundy" aria-pressed="false"><i style="background:#8A1C2E"></i><span>Burgundy</span></button><button type="button" class="sw" data-color="orange" aria-label="Sunset" aria-pressed="false"><i style="background:#B9520E"></i><span>Sunset</span></button><button type="button" class="sw" data-color="green" aria-label="Forest" aria-pressed="false"><i style="background:#2E7A31"></i><span>Forest</span></button><button type="button" class="sw" data-color="graphite" aria-label="Graphite" aria-pressed="false"><i style="background:#2B3440"></i><span>Graphite</span></button></div>
+<h3>Mode</h3>
+<div class="mseg"><button type="button" data-mode="auto">Auto</button><button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button></div>
+</div></div>
 <div id="tm" hidden>
 <style>
 #tm{position:fixed;inset:0;z-index:45;background:rgba(8,20,22,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
@@ -1011,6 +1048,17 @@ function speakThen(text,done){
   setTimeout(fin,Math.min(60000,2500+String(text).length*90));
  }catch(e){fin()}
 }
+/* ---------- appearance ---------- */
+const ACC={teal:'#0F766E',blue:'#1D5FBF',purple:'#5B3FBF',burgundy:'#8A1C2E',orange:'#B9520E',green:'#2E7A31',graphite:'#2B3440'};
+function apSync(){
+ const r=document.documentElement,c=r.getAttribute('data-color')||'teal',m=r.getAttribute('data-theme')||'auto';
+ document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===c)));
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+ const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=ACC[c]||ACC.teal;
+}
+function setColor(c){const r=document.documentElement;if(c==='teal')r.removeAttribute('data-color');else r.setAttribute('data-color',c);try{localStorage.setItem('seus-color',c)}catch(e){}apSync()}
+function setMode(m){const r=document.documentElement;if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);try{localStorage.setItem('seus-mode',m)}catch(e){}apSync()}
+apSync();
 /* ---------- end-of-game feedback ---------- */
 function grade(p){return p>=85?['Excellent','#0b7a3b']:p>=65?['Good','#1f6fd1']:p>=45?['Fair','#c77700']:['Poor','#c1121f']}
 function analysis(fb){
@@ -1146,12 +1194,17 @@ if(window.Peer)room=true;else $('livenote').textContent='Live mode could not loa
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  if(e.target.id==='xm'){$('xm').hidden=true;return}
+ if(e.target.id==='appr'){$('appr').hidden=true;return}
  if(e.target.id==='tm'){$('tm').hidden=true;return}
  const b=e.target.closest('button');if(!b)return;audio();
  if(b.dataset.x!==undefined){openX(+b.dataset.x);return}
  if(b.dataset.tq!==undefined){openTutor(qctx(+b.dataset.tq,+b.dataset.tp));return}
  if(b.dataset.ts!==undefined){askTutor(b.dataset.ts);return}
  if(b.id==='tmc'){stopTalk();$('tm').hidden=true;if(rec)try{rec.onstop=null;rec.stop()}catch(x){};rec=null;stopTracks();clearInterval(recTimer);$('tmic').classList.remove('rec');$('tin').disabled=false;try{speechSynthesis.cancel()}catch(x){}return}
+ if(b.id==='thbt'){apSync();$('appr').hidden=false;return}
+ if(b.id==='apx'){$('appr').hidden=true;return}
+ if(b.classList.contains('sw')&&b.dataset.color){setColor(b.dataset.color);return}
+ if(b.dataset.mode){setMode(b.dataset.mode);return}
  if(b.id==='ttalk'){startTalk();return}
  if(b.id==='tkend'){stopTalk();return}
  if(b.id==='tkmin'){stopTalk();return}
@@ -1212,6 +1265,7 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('appr').hidden){$('appr').hidden=true;return}
  if(e.key==='Escape'&&!$('talk').hidden){stopTalk();return}
  if(e.key==='Escape'&&!$('tm').hidden){$('tm').hidden=true;return}
  if(e.key==='Escape'&&!$('xm').hidden){$('xm').hidden=true;return}
